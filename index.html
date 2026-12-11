@@ -3,112 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AppWatcher – bundle ID and Team ID lookup</title>
-<meta name="claude:search" content="AppWatcher's lookup page for macOS app identifiers: search over a thousand Mac apps by name, developer or bundle ID, see which Team IDs are confirmed, likely or still missing, and copy bundle IDs, Team IDs and ready-made AppWatcher allowlist entries. A deep navy hero with a coverage bar beside a large search, over a ruled results table with status pills and filters. Also known as a bundle identifier finder or Team ID directory for Mac admins.">
-<meta name="description" content="Look up the bundle ID and Team ID of over a thousand macOS apps, see which Team IDs still need checking, and copy ready-made AppWatcher allowlist entries.">
+<title>AppWatcher App Catalog</title>
+<meta name="claude:search" content="The AppWatcher App Catalog: a searchable directory of over three thousand macOS apps with their bundle IDs and Team IDs, where each Team ID is marked confirmed, from AutoPkg, from Installomator, likely or missing. Mac admins search, filter by status and category, open an app's details in a window and copy identifiers or a ready-made allowlist entry. Bright, airy light-blue design with frosted white cards, sky-blue accents and keyboard shortcuts.">
+<meta name="description" content="Bundle IDs and Team IDs for over three thousand macOS apps, with ready-made AppWatcher allowlist entries.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231240E0'/%3E%3Cpath d='M8 32c6.4-10.4 14.4-15.6 24-15.6S49.6 21.6 56 32c-6.4 10.4-14.4 15.6-24 15.6S14.4 42.4 8 32z' fill='%23fff'/%3E%3Crect x='24' y='24' width='16' height='16' rx='4.5' fill='%23FF4D2E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
-/* AppWatcher brand tokens (see the AppWatcher design system) */
-:root{color-scheme:light dark;--brand:#1240e0;--brand-ink:light-dark(#1240e0,#8ea4ff);--alert:#ff4d2e;--alert-ink:light-dark(#b3261e,#ff8a70);--ok-ink:light-dark(#11703a,#5fd38f);--night:light-dark(#0a0d18,#05070e);--on-night:#eceffa;--surface:light-dark(#ffffff,#0a0d18);--raised:light-dark(#eef2ff,#121833);--line:light-dark(#d9def0,#252c48);--ink:light-dark(#0b0d14,#eceffa);--body:light-dark(#2b3142,#c3c9dc);--muted:light-dark(#5b6275,#8f97b0);--display:"Space Grotesk","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+/* Ice and sky palette: slate text on white, cobalt for actions, sky for accents. Night variant for dark mode. */
+:root{color-scheme:light dark;
+--bg1:light-dark(#f0f7ff,#06101e);--bg2:light-dark(#dff0fe,#0a1a30);
+--glow1:light-dark(rgba(56,189,248,.28),rgba(56,189,248,.10));--glow2:light-dark(rgba(18,64,224,.12),rgba(18,64,224,.18));
+--card:light-dark(rgba(255,255,255,.86),rgba(13,27,48,.82));--card-solid:light-dark(#ffffff,#0d1b30);
+--edge:light-dark(#bae6fd,#1e3a5f);--edge-soft:light-dark(#e0f2fe,#16304f);
+--ink:light-dark(#0f172a,#e2e8f0);--body:light-dark(#475569,#a5b4c8);--muted:light-dark(#64748b,#8a9bb2);
+--cobalt:#1240e0;--cobalt-hover:#0e33b8;--link:light-dark(#1240e0,#93c5fd);--azure:light-dark(#0369a1,#7dd3fc);--sky:#38bdf8;--alert:#ff4d2e;
+--chip:light-dark(#f0f9ff,#10243f);
+--display:"Space Grotesk","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--surface);color:var(--body);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--display);color:var(--ink);margin:0;font-weight:700;letter-spacing:-.02em}
-a{color:var(--brand-ink)}code{font-family:var(--mono);overflow-wrap:anywhere}pre{overflow-x:auto}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+html{scrollbar-color:#7dd3fc var(--bg2);scroll-padding-top:90px}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:#7dd3fc;border-radius:8px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:#38bdf8}
+body{margin:0;color:var(--body);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;min-height:100vh;
+background:radial-gradient(900px 520px at 8% -6%,var(--glow1),transparent 70%),radial-gradient(800px 600px at 100% 10%,var(--glow2),transparent 65%),linear-gradient(180deg,var(--bg1),var(--bg2) 70%) fixed}
+h1,h2,h3{font-family:var(--display);color:var(--ink);margin:0;letter-spacing:-.02em}
+a{color:var(--link)}code{font-family:var(--mono);overflow-wrap:anywhere}
 button,input,select{font:inherit}
-:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--night);color:var(--on-night)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:12px;color:var(--on-night);text-decoration:none;font:700 22px/1 var(--display);letter-spacing:-.02em}
-.nav nav{display:flex;gap:24px;font-size:15px}
-.nav nav a{color:var(--on-night);opacity:.8;text-decoration:none}.nav nav a:hover{opacity:1}
-.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 56px;padding:40px 0 56px;align-items:center}
-.hero h1{color:#fff;font-size:clamp(34px,5.2vw,56px);line-height:1.02;max-width:17ch;text-wrap:balance}
-.hero p{color:#c3c9dc;font-size:17px;max-width:56ch;margin:16px 0 26px}
-.search{position:relative}
-.search input{width:100%;min-height:60px;border-radius:14px;border:1px solid #2c3561;background:#121833;color:#fff;font-size:18px;padding:0 18px 0 52px}
-.search input::placeholder{color:#8f97b0}
-.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%)}
-.search input:focus-visible{outline:2px solid #8ea4ff;outline-offset:2px}
-.cov{background:#121833;border:1px solid #252c48;border-radius:16px;padding:24px}
-.cov small{display:block;font-size:13px;font-weight:600;color:#8f97b0}
-.cov b{display:block;font:700 clamp(40px,5vw,60px)/1 var(--display);color:#fff;margin:8px 0 4px;letter-spacing:-.03em}
-.cov .sub{font-size:15px;color:#c3c9dc;margin:0 0 18px}
-.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#252c48;gap:2px}
-.bar i{display:block;height:100%}
-.legend{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
-.legend button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;color:#eceffa;min-height:32px;border-radius:6px}
-.legend button:focus-visible{outline:2px solid #8ea4ff;outline-offset:2px}
-.legend button:hover span{text-decoration:underline}
-.legend em{font-style:normal;color:#8f97b0;margin-left:auto;font-variant-numeric:tabular-nums}
-.dot{width:10px;height:10px;border-radius:3px;flex:none}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.nav nav{display:none}}
+.bar{position:sticky;top:0;z-index:20;background:light-dark(rgba(240,247,255,.72),rgba(6,16,30,.72));backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--edge-soft)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 20px/1 var(--display);letter-spacing:-.02em}
+.logo small{font:500 13px Inter,sans-serif;color:var(--muted);letter-spacing:0}
+.bar nav{display:flex;align-items:center;gap:6px}
+.bar nav a{color:var(--body);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:10px}.bar nav a:hover{color:var(--ink);background:var(--chip)}
+.kbd{font:600 12px var(--mono);color:var(--azure);background:var(--card-solid);border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+.icon-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--edge);background:var(--card-solid);color:var(--body);cursor:pointer;font-size:14px}
+.icon-btn:hover{border-color:var(--sky);color:var(--ink)}
+@media(max-width:760px){.bar nav a{display:none}.logo small{display:none}}
 </style>
-<header class="top" id="top">
+<header class="bar">
   <div class="wrap">
-    <div class="nav">
-      <a class="logo" href="#top" aria-label="AppWatcher">
-        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1240E0"/><path d="M8 32c6.4-10.4 14.4-15.6 24-15.6S49.6 21.6 56 32c-6.4 10.4-14.4 15.6-24 15.6S14.4 42.4 8 32z" fill="#fff"/><rect x="24" y="24" width="16" height="16" rx="4.5" fill="#FF4D2E"/></svg>
-        AppWatcher
-      </a>
-      <nav aria-label="Page"><a href="#lookup">Lookup</a><a href="#key">Status key</a><a href="#missing">Add a Team ID</a></nav>
-    </div>
-    <div class="hero">
-      <div>
-        <h1>Find any Mac app's bundle ID and Team ID</h1>
-        <p>Search over three thousand macOS apps. Copy the identifiers, or a ready-made AppWatcher allowlist entry, without opening Terminal.</p>
-        <form class="search" role="search" id="finder">
-          <label for="q" style="position:absolute;left:-9999px">Search by app, developer, bundle ID or Team ID</label>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#8f97b0" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="#8f97b0" stroke-width="2" stroke-linecap="round"/></svg>
-          <input id="q" type="search" placeholder="Slack, Microsoft, com.google…, UBF8T346G9" autocomplete="off" spellcheck="false">
-        </form>
-      </div>
-      <div class="cov" aria-labelledby="cov-t">
-        <small id="cov-t">Team ID coverage</small>
-        <b id="c-need">–</b>
-        <p class="sub" id="c-sub">apps still need a confirmed Team ID</p>
-        <div class="bar" id="bar" aria-hidden="true"></div>
-        <ul class="legend" id="legend"></ul>
-      </div>
-    </div>
+    <a class="logo" href="#top" aria-label="AppWatcher App Catalog">
+      <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1240E0"/><path d="M8 32c6.4-10.4 14.4-15.6 24-15.6S49.6 21.6 56 32c-6.4 10.4-14.4 15.6-24 15.6S14.4 42.4 8 32z" fill="#fff"/><rect x="24" y="24" width="16" height="16" rx="4.5" fill="#FF4D2E"/></svg>
+      AppWatcher <small>App Catalog</small>
+    </a>
+    <nav aria-label="Page">
+      <a href="#catalog">Catalog</a><a href="#key">Status key</a><a href="#missing">Add a Team ID</a>
+      <button class="icon-btn" type="button" id="helpBtn" aria-haspopup="dialog"><span class="kbd">?</span> Shortcuts</button>
+    </nav>
   </div>
 </header>
 
 <style>
-.tools{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
-.tools .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:12px;padding-bottom:12px}
-.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--raised);border-radius:12px;padding:4px}
-.seg button{border:0;background:transparent;color:var(--body);min-height:40px;padding:0 14px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:500}
-.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
-.tools select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0 12px;font-size:16px}
-.tools .end{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:500;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
-.btn:hover{border-color:var(--brand-ink)}
-.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
-@media(max-width:900px){.tools{position:static}.tools .end{margin-left:0}}
+.hero{padding:48px 0 28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 48px;align-items:center}
+.eyebrow{font-size:14px;font-weight:600;color:var(--azure);margin:0 0 10px}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.03;max-width:15ch;text-wrap:balance}
+.hero p.lead{font-size:17px;max-width:56ch;margin:16px 0 24px}
+.search{position:relative}
+.search input{width:100%;min-height:60px;border-radius:16px;border:1px solid var(--edge);background:var(--card-solid);color:var(--ink);font-size:18px;padding:0 64px 0 52px;box-shadow:0 8px 30px light-dark(rgba(14,116,144,.10),rgba(0,0,0,.3));transition:border-color .15s,box-shadow .15s}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 4px light-dark(rgba(56,189,248,.22),rgba(56,189,248,.25)),0 8px 30px light-dark(rgba(14,116,144,.12),rgba(0,0,0,.3))}
+.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%)}
+.search .kbd{position:absolute;right:16px;top:50%;transform:translateY(-50%)}
+.panel{background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:22px 22px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px light-dark(rgba(14,116,144,.10),rgba(0,0,0,.35))}
+.panel small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.panel b.big{display:block;font:700 clamp(40px,5vw,58px)/1 var(--display);color:var(--ink);letter-spacing:-.03em;margin:8px 0 4px}
+.panel .sub{font-size:15px;margin:0 0 16px}
+.meter{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--chip);gap:2px}
+.meter i{display:block;height:100%}
+.legend{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.legend button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;font-size:14px;color:var(--ink);min-height:34px;padding:0 6px;border-radius:8px}
+.legend button:hover{background:var(--chip)}.legend button:focus-visible{outline:2px solid var(--sky)}
+.legend em{font-style:normal;margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:3px;flex:none}
+@media(max-width:880px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{padding-top:28px}}
 </style>
-<div class="tools" id="lookup">
+<section class="hero" id="top">
   <div class="wrap">
-    <div class="seg" role="group" aria-label="Team ID status" id="seg">
-      <button type="button" data-s="" aria-pressed="true">All</button>
-      <button type="button" data-s="need" aria-pressed="false">Needs checking</button>
-      <button type="button" data-s="ok" aria-pressed="false">Confirmed</button>
-      <button type="button" data-s="autopkg" aria-pressed="false">AutoPkg</button>
-      <button type="button" data-s="inst" aria-pressed="false">Installomator</button>
-      <button type="button" data-s="likely" aria-pressed="false">Likely</button>
-      <button type="button" data-s="conflict" aria-pressed="false">Sources disagree</button>
-      <button type="button" data-s="nobundle" aria-pressed="false">No bundle ID</button>
+    <div>
+      <p class="eyebrow">Bundle IDs and Team IDs for Mac admins</p>
+      <h1>AppWatcher App Catalog</h1>
+      <p class="lead">Over three thousand macOS apps, each with its bundle ID, its Team ID and how sure we are of it. Copy an identifier or a ready-made allowlist entry without opening Terminal.</p>
+      <form class="search" role="search" id="finder">
+        <label for="q" style="position:absolute;left:-9999px">Search by app, developer, bundle ID or Team ID</label>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#38bdf8" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="Slack, Microsoft, com.google…, UBF8T346G9" autocomplete="off" spellcheck="false">
+        <span class="kbd" aria-hidden="true">/</span>
+      </form>
+    </div>
+    <div class="panel" aria-labelledby="cov-t">
+      <small id="cov-t">Team ID coverage</small>
+      <b class="big" id="c-have">–</b>
+      <p class="sub" id="c-sub">Loading the catalog…</p>
+      <div class="meter" id="meter" aria-hidden="true"></div>
+      <ul class="legend" id="legend"></ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.filters{position:sticky;top:64px;z-index:10;padding:12px 0;background:light-dark(rgba(232,244,254,.78),rgba(8,20,37,.78));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-block:1px solid var(--edge-soft)}
+.filters .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill-btn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:var(--card-solid);color:var(--body);cursor:pointer;font-size:14px;font-weight:500;transition:background .15s,color .15s,border-color .15s}
+.pill-btn:hover{border-color:var(--sky);color:var(--ink)}
+.pill-btn[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.filters select{min-height:40px;border:1px solid var(--edge);border-radius:12px;background:var(--card-solid);color:var(--ink);padding:0 12px;font-size:16px}
+.filters .end{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:var(--card-solid);color:var(--ink);cursor:pointer;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{border-color:var(--sky)}
+.btn.primary{background:var(--cobalt);border-color:var(--cobalt);color:#fff}.btn.primary:hover{background:var(--cobalt-hover)}
+@media(max-width:900px){.filters{position:static}.filters .end{margin-left:0}}
+</style>
+<div class="filters" id="catalog">
+  <div class="wrap">
+    <div class="pills" role="group" aria-label="Team ID status" id="pills">
+      <button class="pill-btn" type="button" data-s="" aria-pressed="true">All</button>
+      <button class="pill-btn" type="button" data-s="need" aria-pressed="false">Needs checking</button>
+      <button class="pill-btn" type="button" data-s="ok" aria-pressed="false">Confirmed</button>
+      <button class="pill-btn" type="button" data-s="autopkg" aria-pressed="false">AutoPkg</button>
+      <button class="pill-btn" type="button" data-s="inst" aria-pressed="false">Installomator</button>
+      <button class="pill-btn" type="button" data-s="likely" aria-pressed="false">Likely</button>
+      <button class="pill-btn" type="button" data-s="conflict" aria-pressed="false">Sources disagree</button>
+      <button class="pill-btn" type="button" data-s="nobundle" aria-pressed="false">No bundle ID</button>
     </div>
     <label for="cat" style="position:absolute;left:-9999px">Category</label>
     <select id="cat"><option value="">All categories</option></select>
@@ -120,129 +148,150 @@ button,input,select{font:inherit}
 </div>
 
 <style>
-.res{padding:20px 0 48px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-thead th{text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line)}
-tbody td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top}
-tbody tr.row:hover td{background:color-mix(in srgb,var(--raised) 55%,transparent)}
-td.app b{display:block;color:var(--ink);font-weight:600}
-td.app span{font-size:13px;color:var(--muted)}
-.id{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.id code{font-size:13.5px;font-weight:500;color:var(--ink);background:var(--raised);border-radius:6px;padding:4px 8px}
-.cp{min-height:32px;padding:0 10px;font-size:13px;font-weight:600;color:var(--brand-ink);background:transparent;border:1px solid var(--line);border-radius:6px;cursor:pointer}
-.cp:hover{border-color:var(--brand-ink)}.cp[data-ok]{color:var(--ok-ink);border-color:var(--ok-ink)}
-.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;white-space:nowrap;padding:5px 10px 5px 8px;border-radius:10px;background:var(--raised)}
-.pill.ok{color:var(--ok-ink)}.pill.inst{color:var(--brand-ink)}.pill.autopkg{color:var(--brand-ink)}.pill.autopkg::before{background:var(--brand)}.pill.conflict{color:var(--alert-ink)}.pill.conflict::before{background:var(--alert)}.pill.likely{color:var(--muted)}.pill.likely::before{background:#8ea4ff}.pill.none{color:var(--muted)}.pill.cut{color:var(--alert-ink)}
-.pill::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
-.pill.cut::before{background:var(--alert)}
-.none-t{font-size:14px;color:var(--muted)}
-.more{background:none;border:0;padding:4px 0 0;min-height:32px;color:var(--brand-ink);font-weight:600;font-size:13px;cursor:pointer}
-tr.det td{background:var(--raised);padding:18px 14px 20px}
-.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px 28px}
-.dg h3{font:600 13px/1.2 Inter,sans-serif;color:var(--ink);margin:0 0 8px;letter-spacing:0}
-.dg pre{margin:0 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.5 var(--mono);color:var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
-.dg p{margin:0 0 6px;font-size:14px}
-.warn{color:var(--alert-ink);font-weight:600}
-.pager{display:flex;justify-content:center;margin-top:22px}
-.empty{text-align:center;padding:40px 14px;color:var(--muted)}
-@media(max-width:760px){
-  thead{display:none}table,tbody,tr,td{display:block}
-  tbody tr.row{padding:12px 0;border-bottom:1px solid var(--line)}
-  tbody td{border:0;padding:4px 0}
-  td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--muted)}
-  tr.det td{padding:14px}
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;padding:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:16px 16px 14px;display:grid;gap:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 10px light-dark(rgba(14,116,144,.06),rgba(0,0,0,.25));transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{border-color:var(--sky);box-shadow:0 10px 30px light-dark(rgba(14,116,144,.14),rgba(0,0,0,.4));transform:translateY(-1px)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card h3{font-size:17px;line-height:1.25}
+.card .by{font-size:13px;color:var(--muted);margin-top:2px}
+.ids{display:grid;gap:6px}
+.id{display:flex;align-items:center;gap:6px;min-height:34px}
+.id label{width:66px;flex:none;font-size:12px;font-weight:600;color:var(--muted)}
+.id code{font-size:13px;font-weight:500;color:var(--ink);background:var(--chip);border:1px solid var(--edge-soft);border-radius:8px;padding:4px 8px;flex:1 1 auto}
+.id .none{font-size:13px;color:var(--muted);flex:1 1 auto}
+.cp{min-height:32px;min-width:58px;padding:0 10px;font-size:13px;font-weight:600;color:var(--link);background:transparent;border:1px solid var(--edge);border-radius:8px;cursor:pointer;flex:none}
+.cp:hover{border-color:var(--sky);background:var(--chip)}.cp[data-ok]{color:light-dark(#15803d,#86efac);border-color:currentColor}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.b-ok{color:light-dark(#15803d,#86efac);background:light-dark(#dcfce7,rgba(34,197,94,.14))}
+.b-autopkg{color:light-dark(#1d4ed8,#a5b4fc);background:light-dark(#e0e7ff,rgba(99,102,241,.18))}
+.b-inst{color:light-dark(#0369a1,#7dd3fc);background:light-dark(#e0f2fe,rgba(56,189,248,.16))}
+.b-likely{color:light-dark(#475569,#cbd5e1);background:light-dark(#f1f5f9,rgba(148,163,184,.16))}
+.b-none{color:light-dark(#64748b,#94a3b8);background:light-dark(#f8fafc,rgba(148,163,184,.10))}
+.b-conflict{color:light-dark(#be123c,#fda4af);background:light-dark(#ffe4e6,rgba(244,63,94,.16))}
+.b-nobundle{color:light-dark(#b45309,#fcd34d);background:light-dark(#fef3c7,rgba(245,158,11,.16))}
+.more{background:none;border:0;color:var(--link);font-weight:600;font-size:14px;cursor:pointer;min-height:36px;padding:0 4px;border-radius:8px}
+.more:hover{text-decoration:underline}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--muted)}
+.pager{display:flex;justify-content:center;padding:14px 0 48px}
 </style>
-<main class="res">
-  <div class="wrap">
-    <table>
-      <thead><tr><th scope="col">App</th><th scope="col">Bundle ID</th><th scope="col">Team ID</th><th scope="col">Status</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-    <div class="pager"><button class="btn pri" type="button" id="moreBtn" hidden>Show more</button></div>
-  </div>
+<main class="wrap">
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <div class="pager"><button class="btn primary" type="button" id="moreBtn" hidden>Show more</button></div>
 </main>
 
 <style>
-.info{background:var(--raised);padding:48px 0}
-.info .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px 48px}
-.info h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:12px}
-.info p{margin:0 0 12px}
-.info pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px/1.55 var(--mono);color:var(--ink);margin:0 0 12px}
-.key{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.key li{display:grid;gap:4px}
+.info{padding:8px 0 56px}
+.info .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.info .panel h2{font-size:22px;margin-bottom:12px}
+.info .panel p{margin:0 0 10px}
+.info pre{margin:0 0 10px;background:var(--chip);border:1px solid var(--edge-soft);border-radius:12px;padding:12px 14px;font:13px/1.55 var(--mono);color:var(--ink);overflow-x:auto}
+.key{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.key li{display:grid;gap:4px;font-size:14px}
 </style>
 <section class="info">
   <div class="wrap">
-    <div id="key">
+    <div class="panel" id="key">
       <h2>Status key</h2>
       <ul class="key">
-        <li><span class="pill ok">Confirmed</span><span>Team ID checked against a published source, or read from the app with <code>codesign</code>.</span></li>
-        <li><span class="pill autopkg">AutoPkg</span><span>The Team ID that a public AutoPkg recipe's code-signature check expects for this exact bundle ID.</span></li>
-        <li><span class="pill inst">Installomator</span><span>The Team ID that Installomator's label for this app checks downloads against, matched to the app by name.</span></li>
-        <li><span class="pill likely">Likely</span><span>The developer's Team ID from another of their apps. Most developers use one, but confirm before relying on it.</span></li>
-        <li><span class="pill conflict">Sources disagree</span><span>AutoPkg and Installomator, or two recipes, give different Team IDs, often because the developer changed certificates. Check with codesign.</span></li>
-        <li><span class="pill none">Not recorded</span><span>No Team ID yet. The allowlist entry matches on bundle ID alone until you add one.</span></li>
-        <li><span class="pill cut">No bundle ID</span><span>Known from Installomator by name and Team ID only. Read the bundle ID from the app to narrow its allowlist entry.</span></li>
+        <li><span><span class="badge b-ok">Confirmed</span></span>Checked against a published source, or read from the app with codesign.</li>
+        <li><span><span class="badge b-autopkg">AutoPkg</span></span>The Team ID a public AutoPkg recipe's code-signature check expects for this exact bundle ID.</li>
+        <li><span><span class="badge b-inst">Installomator</span></span>The Team ID Installomator's label checks downloads against, matched to the app by name.</li>
+        <li><span><span class="badge b-likely">Likely</span></span>The developer's Team ID from another of their apps.</li>
+        <li><span><span class="badge b-conflict">Sources disagree</span></span>The sources give different Team IDs, often after a certificate change. Check with codesign.</li>
+        <li><span><span class="badge b-nobundle">No bundle ID</span></span>Known by name and Team ID only.</li>
       </ul>
     </div>
-    <div>
+    <div class="panel">
       <h2>Allowlist entries</h2>
-      <p>Open an app's details for an entry to paste into the <code>Allowlist</code> array of the <code>com.appwatcher.agent</code> profile, or type the same values into the Jamf form.</p>
-      <p>Confirmed, AutoPkg and Installomator Team IDs go in as values. Likely ones go in as a comment, so nothing unconfirmed is approved by accident. An entry with no bundle ID approves every app from that developer: add the bundle ID to narrow it.</p>
+      <p>Each app's details give an entry for the <code>Allowlist</code> array of the <code>com.appwatcher.agent</code> profile, or the same values to type into the Jamf form.</p>
+      <p>Confirmed, AutoPkg and Installomator Team IDs go in as values. Likely or disputed ones go in as a comment, so nothing unconfirmed is approved by accident. An entry without a bundle ID approves every app from that developer.</p>
     </div>
-    <div id="missing">
+    <div class="panel" id="missing">
       <h2>Add a Team ID</h2>
       <p>Read it from the installed app:</p>
       <pre><code>codesign -dv "/Applications/Example.app" 2>&amp;1 | grep TeamIdentifier</code></pre>
-      <p>Or collect a whole Mac at once and merge it into this list:</p>
-      <pre><code>zsh tools/collect-app-ids.zsh > collected.json
-zsh tools/merge-app-ids.zsh collected.json</code></pre>
+      <p>Or with AppWatcher on a managed Mac:</p>
+      <pre><code>appwatcher inspect "/Applications/Example.app"</code></pre>
     </div>
   </div>
 </section>
 
 <style>
-footer{background:var(--night);color:#c3c9dc;padding:28px 0;font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-footer .logo{font-size:18px}
+footer{border-top:1px solid var(--edge-soft);background:light-dark(rgba(255,255,255,.55),rgba(6,16,30,.6));padding:22px 0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
+footer .logo{font-size:17px}
+footer p{margin:0;max-width:80ch;color:var(--muted)}
 </style>
 <footer>
   <div class="wrap">
-    <span class="logo"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1240E0"/><path d="M8 32c6.4-10.4 14.4-15.6 24-15.6S49.6 21.6 56 32c-6.4 10.4-14.4 15.6-24 15.6S14.4 42.4 8 32z" fill="#fff"/><rect x="24" y="24" width="16" height="16" rx="4.5" fill="#FF4D2E"/></svg>AppWatcher</span>
-    <span>Know what lands on your Macs. Bundle IDs and Team IDs belong to their developers. Team IDs marked Installomator come from the <a href="https://github.com/Installomator/Installomator" style="color:#8ea4ff">Installomator</a> project (Apache License 2.0); those marked AutoPkg from public <a href="https://github.com/autopkg" style="color:#8ea4ff">AutoPkg</a> recipe repositories. Updated <span id="upd">–</span>.</span>
+    <span class="logo"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1240E0"/><path d="M8 32c6.4-10.4 14.4-15.6 24-15.6S49.6 21.6 56 32c-6.4 10.4-14.4 15.6-24 15.6S14.4 42.4 8 32z" fill="#fff"/><rect x="24" y="24" width="16" height="16" rx="4.5" fill="#FF4D2E"/></svg>AppWatcher</span>
+    <p>Know what lands on your Macs. Identifiers belong to their developers. Team IDs marked Installomator come from <a href="https://github.com/Installomator/Installomator">Installomator</a> (Apache License 2.0); those marked AutoPkg from public <a href="https://github.com/autopkg">AutoPkg</a> recipes. Updated <span id="upd">–</span>.</p>
   </div>
 </footer>
+
+<style>
+dialog{border:1px solid var(--edge);border-radius:22px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--card-solid);color:var(--body);box-shadow:0 30px 80px light-dark(rgba(15,23,42,.25),rgba(0,0,0,.6))}
+dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px 14px;border-bottom:1px solid var(--edge-soft);background:linear-gradient(180deg,light-dark(#f0f9ff,#0f2240),transparent)}
+.dlg-head h2{font-size:24px;line-height:1.15}
+.dlg-head .by{font-size:14px;color:var(--muted);margin-top:4px}
+.close{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--edge);background:var(--card-solid);color:var(--ink);cursor:pointer;font-size:20px;line-height:1}
+.close:hover{border-color:var(--sky)}
+.dlg-body{padding:16px 22px 22px;display:grid;gap:18px;overflow:auto}
+.dlg-body h3{font:600 13px/1.2 Inter,sans-serif;color:var(--ink);letter-spacing:0;margin:0 0 8px}
+.dlg-body pre{margin:0 0 8px;background:var(--chip);border:1px solid var(--edge-soft);border-radius:12px;padding:12px 14px;font:13px/1.55 var(--mono);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.dlg-body p{margin:0 0 6px;font-size:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.warn{color:light-dark(#be123c,#fda4af);font-weight:600}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;font-size:15px;margin:0}
+.keys dt{text-align:right}.keys dd{margin:0}
+</style>
+<dialog id="details" aria-labelledby="d-title">
+  <div class="dlg-head"><div><h2 id="d-title"></h2><div class="by" id="d-by"></div></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dlg-body" id="d-body"></div>
+</dialog>
+<dialog id="help" aria-labelledby="h-title">
+  <div class="dlg-head"><div><h2 id="h-title">Keyboard shortcuts</h2><div class="by">Work through the catalog without a mouse.</div></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dlg-body">
+    <dl class="keys">
+      <dt><span class="kbd">/</span></dt><dd>Search</dd>
+      <dt><span class="kbd">Esc</span></dt><dd>Close a window, or clear the search</dd>
+      <dt><span class="kbd">1</span>–<span class="kbd">8</span></dt><dd>Status filter: All, Needs checking, Confirmed, AutoPkg, Installomator, Likely, Sources disagree, No bundle ID</dd>
+      <dt><span class="kbd">Enter</span></dt><dd>In the search box: open the first result</dd>
+      <dt><span class="kbd">?</span></dt><dd>This list</dd>
+    </dl>
+  </div>
+</dialog>
 
 <script>
 {
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const PAGE = 60;
-  let all = [], shown = [], limit = PAGE, status = '';
-  const open = new Set();
   const n = (x) => x.toLocaleString('en-GB');
+  const PAGE = 60;
+  let all = [], shown = [], limit = PAGE, status = '', current = null;
 
   const norm = (d) => String(d || '').toLowerCase().replace(/[.,()]/g, ' ').split(/\s+/)
     .filter((w) => w && !['inc', 'llc', 'ltd', 'limited', 'corporation', 'corp', 'gmbh', 'co', 'pty', 'software', 'systems', 'the'].includes(w)).join(' ');
   const devTeam = new Map();
 
-  // ok | likely | none, plus cut (bundle ID truncated)
   const disagree = (a) => !a.teamId && (!!a.autopkgTeams || (!!a.autopkgTeamId && !!a.installomatorTeamId && a.autopkgTeamId !== a.installomatorTeamId));
   const state = (a) => a.teamId ? 'ok' : disagree(a) ? 'conflict' : a.autopkgTeamId ? 'autopkg' : a.installomatorTeamId ? 'inst' : devTeam.has(norm(a.developer)) ? 'likely' : 'none';
   const teamOf = (a) => a.teamId || (disagree(a) ? '' : a.autopkgTeamId || a.installomatorTeamId || devTeam.get(norm(a.developer)) || '');
   const candidates = (a) => [...new Set([...(a.autopkgTeams || []), a.autopkgTeamId, a.installomatorTeamId].filter(Boolean))];
-  const keyOf = (a) => a.bundleId || 'name:' + a.name;
-  const PILL = { ok: 'Confirmed', autopkg: 'AutoPkg', inst: 'Installomator', conflict: 'Sources disagree', likely: 'Likely', none: 'Not recorded', cut: 'Cut short' };
+  const LABEL = { ok: 'Confirmed', autopkg: 'AutoPkg', inst: 'Installomator', likely: 'Likely', conflict: 'Sources disagree', none: 'Not recorded' };
   const LABEL_URL = (l) => `https://github.com/Installomator/Installomator/blob/main/fragments/labels/${encodeURIComponent(l)}.sh`;
 
   const entry = (a) => {
     const s = state(a);
     const out = ['<dict>', `    <key>Note</key>\n    <string>${esc(a.name)}</string>`];
     if (s === 'ok') out.push(`    <key>TeamID</key>\n    <string>${esc(a.teamId)}</string>`);
-    if (s === 'autopkg') out.push('    <!-- Team ID from an AutoPkg recipe\'s code-signature check -->', `    <key>TeamID</key>\n    <string>${esc(a.autopkgTeamId)}</string>`);
-    if (s === 'conflict') out.push(`    <!-- Sources disagree on the Team ID (${esc(candidates(a).join(' or '))}): confirm with codesign, then add it -->`);
+    if (s === 'autopkg') out.push("    <!-- Team ID from an AutoPkg recipe's code-signature check -->", `    <key>TeamID</key>\n    <string>${esc(a.autopkgTeamId)}</string>`);
     if (s === 'inst') out.push(`    <!-- Team ID from Installomator's ${esc(a.installomatorLabel)} label -->`, `    <key>TeamID</key>\n    <string>${esc(a.installomatorTeamId)}</string>`);
+    if (s === 'conflict') out.push(`    <!-- Sources disagree on the Team ID (${esc(candidates(a).join(' or '))}): confirm with codesign, then add it -->`);
     if (s === 'likely') out.push(`    <!-- Likely Team ID ${esc(teamOf(a))}: confirm with codesign, then add it -->`);
     if (s === 'none') out.push('    <!-- Add the TeamID once known (codesign -dv) -->');
     if (a.bundleId) out.push(`    <key>BundleID</key>\n    <string>${esc(a.bundleId)}</string>`);
@@ -251,39 +300,62 @@ footer .logo{font-size:18px}
     return out.join('\n');
   };
 
+  const badges = (a) => {
+    const s = state(a);
+    return `<span class="badge b-${s}">${LABEL[s]}</span>${a.bundleId ? '' : '<span class="badge b-nobundle">No bundle ID</span>'}`;
+  };
   const cp = (i, f, label) => `<button class="cp" type="button" data-i="${i}" data-f="${f}">${label || 'Copy'}</button>`;
 
-  function row(a, i) {
-    const s = state(a), k = keyOf(a), t = teamOf(a);
-    const pills = `<span class="pill ${s}">${PILL[s]}</span>${a.truncated ? ' <span class="pill cut">Cut short</span>' : ''}${a.bundleId ? '' : ' <span class="pill cut">No bundle ID</span>'}`;
-    return `<tr class="row">
-      <td class="app" data-l="App"><b>${esc(a.name)}</b><span>${esc(a.developer || '')}${a.category ? ' · ' + esc(a.category) : ''}</span><br>
-        <button class="more" type="button" data-k="${esc(k)}" aria-expanded="${open.has(k)}">${open.has(k) ? 'Hide details' : 'Allowlist entry'}</button></td>
-      <td data-l="Bundle ID">${a.bundleId ? `<div class="id"><code>${esc(a.bundleId)}</code>${a.truncated ? '' : cp(i, 'bundleId')}</div>` : '<span class="none-t">Not recorded</span>'}</td>
-      <td data-l="Team ID">${t ? `<div class="id"><code>${esc(t)}</code>${cp(i, 'teamId')}</div>` : s === 'conflict' ? `<div class="id">${candidates(a).map((x) => `<code>${esc(x)}</code>`).join(' ')}</div>` : '<span class="none-t">–</span>'}</td>
-      <td data-l="Status">${pills}</td>
-    </tr>${open.has(k) ? detail(a, i) : ''}`;
+  function card(a, i) {
+    const t = teamOf(a), s = state(a);
+    const team = t ? `<code>${esc(t)}</code>${cp(i, 'teamId')}`
+      : s === 'conflict' ? `<code>${candidates(a).map(esc).join(' · ')}</code>`
+      : '<span class="none">Not recorded</span>';
+    return `<article class="card">
+      <div class="card-head"><div><h3>${esc(a.name)}</h3><div class="by">${esc(a.developer || 'Developer not recorded')}${a.category ? ' · ' + esc(a.category) : ''}</div></div></div>
+      <div class="ids">
+        <div class="id"><label>Bundle ID</label>${a.bundleId ? `<code>${esc(a.bundleId)}</code>${cp(i, 'bundleId')}` : '<span class="none">Not recorded</span>'}</div>
+        <div class="id"><label>Team ID</label>${team}</div>
+      </div>
+      <div class="card-foot"><div class="badges">${badges(a)}</div><button class="more" type="button" data-open="${i}">Details</button></div>
+    </article>`;
   }
 
-  function detail(a, i) {
-    let src = (a.sources || []).map((s) => s.url ? `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>` : esc(s.label)).join(', ');
-    if (!a.teamId) {
-      const parts = [];
-      if (a.autopkgRecipe) parts.push(`AutoPkg recipe <a href="${esc(a.autopkgRecipe)}" rel="noopener">${esc(a.autopkgRecipe.split('/').pop())}</a> (${esc((a.autopkgTeams || [a.autopkgTeamId]).join(', '))}), matched by bundle ID`);
-      if (a.installomatorLabel) parts.push(`Installomator label <a href="${esc(LABEL_URL(a.installomatorLabel))}" rel="noopener">${esc(a.installomatorLabel)}</a> (${esc(a.installomatorTeamId)}), matched by app name`);
-      if (parts.length) src = parts.join('; ');
+  function sourceText(a) {
+    if (a.teamId) {
+      const src = (a.sources || []).map((s) => s.url ? `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>` : esc(s.label)).join(', ');
+      return `Confirmed ${esc(a.checked || '')}${src ? ': ' + src : ''}.`;
     }
-    return `<tr class="det"><td colspan="4"><div class="dg">
-      <div><h3>AppWatcher allowlist entry</h3><pre>${esc(entry(a))}</pre>${a.truncated ? '<p class="warn">Fix the bundle ID before using this entry.</p>' : cp(i, 'entry', 'Copy entry')}</div>
-      <div><h3>Check it on a Mac</h3><pre>codesign -dv "/Applications/${esc(a.name.replace(/"/g, ''))}.app" 2&gt;&amp;1 | grep -E '^(Identifier|TeamIdentifier)='</pre><p>The app's file name can differ from its display name.</p></div>
-      <div><h3>${a.requirement ? 'Code requirement' : 'Source'}</h3>${a.requirement ? `<pre>${esc(a.requirement)}</pre>${cp(i, 'requirement', 'Copy requirement')}` : ''}
-        <p>${src ? (a.teamId ? `Team ID checked ${esc(a.checked || '')}: ${src}` : `Team ID from ${src}. Confirm with codesign.`) : 'Team ID not checked yet for this app.'}</p></div>
-    </div></td></tr>`;
+    const parts = [];
+    if (a.autopkgRecipe) parts.push(`AutoPkg recipe <a href="${esc(a.autopkgRecipe)}" rel="noopener">${esc(a.autopkgRecipe.split('/').pop())}</a> (${esc((a.autopkgTeams || [a.autopkgTeamId]).join(', '))}), matched by bundle ID.`);
+    if (a.installomatorLabel) parts.push(`Installomator label <a href="${esc(LABEL_URL(a.installomatorLabel))}" rel="noopener">${esc(a.installomatorLabel)}</a> (${esc(a.installomatorTeamId)}), matched by app name.`);
+    if (state(a) === 'likely') parts.push('The developer\'s Team ID from another of their apps.');
+    return parts.length ? parts.join('<br>') + '<br>Confirm with codesign before relying on it.' : 'No Team ID recorded yet.';
+  }
+
+  function openDetails(i) {
+    const a = shown[i]; if (!a) return;
+    current = i;
+    const t = teamOf(a);
+    $('d-title').textContent = a.name;
+    $('d-by').innerHTML = `${esc(a.developer || 'Developer not recorded')}${a.category ? ' · ' + esc(a.category) : ''} &nbsp;${badges(a)}`;
+    $('d-body').innerHTML = `
+      <div class="ids">
+        <div class="id"><label>Bundle ID</label>${a.bundleId ? `<code>${esc(a.bundleId)}</code>${cp(i, 'bundleId')}` : '<span class="none">Not recorded</span>'}</div>
+        <div class="id"><label>Team ID</label>${t ? `<code>${esc(t)}</code>${cp(i, 'teamId')}` : state(a) === 'conflict' ? `<code>${candidates(a).map(esc).join(' · ')}</code>` : '<span class="none">Not recorded</span>'}</div>
+        ${a.bundleId && t ? `<div class="id"><label>App ID</label><code>${esc(t)}.${esc(a.bundleId)}</code>${cp(i, 'appid')}</div>` : ''}
+      </div>
+      <div class="two">
+        <div><h3>AppWatcher allowlist entry</h3><pre>${esc(entry(a))}</pre>${cp(i, 'entry', 'Copy entry')}</div>
+        <div><h3>Check it on a Mac</h3><pre>codesign -dv "/Applications/${esc(a.name.replace(/"/g, ''))}.app" 2&gt;&amp;1 | grep -E '^(Identifier|TeamIdentifier)='</pre><p>The app's file name can differ from its display name.</p></div>
+      </div>
+      ${a.requirement ? `<div><h3>Code requirement</h3><pre>${esc(a.requirement)}</pre>${cp(i, 'requirement', 'Copy requirement')}</div>` : ''}
+      <div><h3>Where the Team ID comes from</h3><p>${sourceText(a)}</p></div>`;
+    $('details').showModal();
   }
 
   const match = (a) => status === '' ? true
     : status === 'need' ? state(a) !== 'ok'
-    : status === 'cut' ? !!a.truncated
     : status === 'nobundle' ? !a.bundleId
     : state(a) === status;
 
@@ -294,15 +366,14 @@ footer .logo{font-size:18px}
       (!q || [a.name, a.developer, a.bundleId, teamOf(a), a.installomatorLabel, ...candidates(a)].some((v) => String(v || '').toLowerCase().includes(q))));
     const vis = shown.slice(0, limit);
     $('count').textContent = `${n(shown.length)} of ${n(all.length)} apps`;
-    $('rows').innerHTML = vis.length ? vis.map(row).join('')
-      : '<tr><td colspan="4" class="empty">No apps match. Read the IDs from the app with codesign, below.</td></tr>';
+    $('grid').innerHTML = vis.length ? vis.map(card).join('') : '<p class="empty">No apps match. Read the IDs from the app with codesign, below.</p>';
     $('moreBtn').hidden = shown.length <= vis.length;
     $('moreBtn').textContent = `Show more (${n(shown.length - vis.length)} left)`;
   }
 
   function setStatus(s) {
     status = s; limit = PAGE;
-    for (const b of $('seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.s === s));
+    for (const b of $('pills').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.s === s));
     render();
   }
 
@@ -319,22 +390,37 @@ footer .logo{font-size:18px}
     if (c) {
       const a = shown[Number(c.dataset.i)]; if (!a) return;
       const f = c.dataset.f;
-      copy(f === 'entry' ? entry(a) : f === 'teamId' ? teamOf(a) : a[f], c);
+      copy(f === 'entry' ? entry(a) : f === 'teamId' ? teamOf(a) : f === 'appid' ? `${teamOf(a)}.${a.bundleId}` : a[f], c);
       return;
     }
-    const m = e.target.closest('.more');
-    if (m) { const k = m.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render(); return; }
+    const o = e.target.closest('[data-open]');
+    if (o) { openDetails(Number(o.dataset.open)); return; }
+    if (e.target.closest('[data-close]')) { e.target.closest('dialog').close(); return; }
     const s = e.target.closest('[data-s]');
-    if (s) { setStatus(s.dataset.s); if (s.closest('#legend')) $('lookup').scrollIntoView({ behavior: 'smooth' }); }
+    if (s) { setStatus(s.dataset.s); if (s.closest('#legend')) $('catalog').scrollIntoView({ behavior: 'smooth' }); }
+  });
+  for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+
+  document.addEventListener('keydown', (e) => {
+    const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+    const open = document.querySelector('dialog[open]');
+    if (e.key === 'Escape' && !open && document.activeElement === $('q') && $('q').value) { $('q').value = ''; limit = PAGE; render(); return; }
+    if (open || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Enter' && document.activeElement === $('q')) { e.preventDefault(); if (shown.length) openDetails(0); return; }
+    if (typing) return;
+    if (e.key === '/') { e.preventDefault(); $('q').focus(); $('q').select(); return; }
+    if (e.key === '?') { e.preventDefault(); $('help').showModal(); return; }
+    const k = Number(e.key);
+    if (k >= 1 && k <= 8) { const b = $('pills').querySelectorAll('button')[k - 1]; if (b) setStatus(b.dataset.s); }
   });
 
   const cell = (v) => /[",\n]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
   $('csv').addEventListener('click', (e) => {
     const lines = [['Name', 'Developer', 'Category', 'Bundle ID', 'Team ID', 'Status', 'AutoPkg Team ID', 'Installomator Team ID'].join(',')]
-      .concat(shown.map((a) => [a.name, a.developer, a.category, a.bundleId, teamOf(a), PILL[state(a)], a.autopkgTeamId, a.installomatorTeamId].map(cell).join(',')));
+      .concat(shown.map((a) => [a.name, a.developer, a.category, a.bundleId, teamOf(a), LABEL[state(a)], a.autopkgTeamId, a.installomatorTeamId].map(cell).join(',')));
     copy(lines.join('\n'), e.currentTarget);
   });
-
+  $('helpBtn').addEventListener('click', () => $('help').showModal());
   $('q').addEventListener('input', () => { limit = PAGE; render(); });
   $('cat').addEventListener('change', () => { limit = PAGE; render(); });
   $('moreBtn').addEventListener('click', () => { limit += PAGE * 2; render(); });
@@ -348,13 +434,13 @@ footer .logo{font-size:18px}
       for (const a of all) if (a.teamId && a.developer && !devTeam.has(norm(a.developer))) devTeam.set(norm(a.developer), a.teamId);
       for (const a of all) if (a.installomatorTeamId && a.developer && !devTeam.has(norm(a.developer))) devTeam.set(norm(a.developer), a.installomatorTeamId);
 
-      const c = { ok: 0, autopkg: 0, inst: 0, conflict: 0, likely: 0, none: 0, nobundle: 0 };
+      const c = { ok: 0, autopkg: 0, inst: 0, likely: 0, conflict: 0, none: 0, nobundle: 0 };
       for (const a of all) { c[state(a)]++; if (!a.bundleId) c.nobundle++; }
-      $('c-need').textContent = n(c.ok + c.autopkg + c.inst + c.likely);
+      $('c-have').textContent = n(c.ok + c.autopkg + c.inst + c.likely);
       $('c-sub').textContent = `of ${n(all.length)} apps have a Team ID (${n(c.ok)} confirmed)`;
-      const parts = [['ok', 'Confirmed', '#5fd38f'], ['autopkg', 'AutoPkg', '#5b7cff'], ['inst', 'Installomator', '#2f4fd6'], ['likely', 'Likely', '#8ea4ff'], ['none', 'Not recorded', '#5b6275']];
-      $('bar').innerHTML = parts.map(([k, , col]) => `<i style="width:${(c[k] / all.length) * 100}%;min-width:${c[k] ? 4 : 0}px;background:${col}"></i>`).join('');
-      $('legend').innerHTML = parts.concat([['conflict', 'Sources disagree', '#ff8a70'], ['nobundle', 'No bundle ID', '#ff4d2e']]).map(([k, label, col]) =>
+      const parts = [['ok', 'Confirmed', '#22c55e'], ['autopkg', 'AutoPkg', '#1240e0'], ['inst', 'Installomator', '#38bdf8'], ['likely', 'Likely', '#94a3b8'], ['none', 'Not recorded', '#cbd5e1']];
+      $('meter').innerHTML = parts.map(([k, , col]) => `<i style="width:${(c[k] / all.length) * 100}%;min-width:${c[k] ? 4 : 0}px;background:${col}"></i>`).join('');
+      $('legend').innerHTML = parts.concat([['conflict', 'Sources disagree', '#f43f5e'], ['nobundle', 'No bundle ID', '#f59e0b']]).map(([k, label, col]) =>
         `<li><button type="button" data-s="${k}"><span class="dot" style="background:${col}"></span><span>${label}</span><em>${n(c[k])}</em></button></li>`).join('');
 
       const cats = [...new Set(all.map((a) => a.category).filter(Boolean))].sort();
@@ -363,7 +449,7 @@ footer .logo{font-size:18px}
       $('upd').textContent = dates.length ? new Date(dates[dates.length - 1] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '–';
       render();
     })
-    .catch(() => { $('count').textContent = 'Could not load apps.json. Serve this folder from a web server (GitHub Pages works), not straight from disk.'; });
+    .catch(() => { $('count').textContent = 'Could not load apps.json'; $('c-sub').textContent = 'Serve this folder from a web server (GitHub Pages works), not straight from disk.'; });
 }
 </script>
 </body>

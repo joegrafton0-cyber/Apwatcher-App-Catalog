@@ -1,6 +1,6 @@
 <img src="appwatcher-logo.svg" alt="AppWatcher" width="240">
 
-# AppWatcher – bundle ID and Team ID lookup
+# AppWatcher App Catalog
 
 A searchable page of macOS app identifiers for building AppWatcher allowlists, in the AppWatcher brand. For each app it shows the bundle ID, the Team ID where known, and a ready-made allowlist entry, so nobody has to run `codesign` to look them up.
 
@@ -16,7 +16,7 @@ The scripts that build and update `apps.json` (`collect-app-ids.zsh`, `collect-f
 
 ## What's in the data
 
-- **3,559 apps**, from three sources:
+- **3,522 apps**, from three sources:
   - the original spreadsheet (1,053 apps with bundle IDs and categories),
   - **[Installomator](https://github.com/Installomator/Installomator)** (Apache License 2.0): the Team ID each label checks downloads against, matched to apps by name,
   - **public [AutoPkg](https://github.com/autopkg) recipe repositories**: the bundle ID and Team ID in each recipe's code-signature check, matched by exact bundle ID.
@@ -26,11 +26,11 @@ The scripts that build and update `apps.json` (`collect-app-ids.zsh`, `collect-f
 
 ## The page
 
-- **Search** by app name, developer, bundle ID or Team ID.
+- **Search** by app name, developer, bundle ID or Team ID. Press `/` to jump to search, `1`–`8` to switch status filters, `Enter` to open the first result, `?` for all shortcuts.
 - **Team ID coverage** panel: how many apps still need a confirmed Team ID. Click a figure to filter the list.
 - **Status filter**: All, Needs checking, Confirmed, AutoPkg, Installomator, Likely, Sources disagree, No bundle ID. Plus a category filter.
 - **Status labels**: Confirmed, AutoPkg, Installomator, Likely, Sources disagree and Not recorded.
-- **Allowlist entry** per app, ready to paste into the `com.appwatcher.agent` profile. Likely Team IDs go in as a comment, never as a value.
+- **Details window** per app: bundle ID, Team ID and Apple App ID with copy buttons, an allowlist entry ready to paste into the `com.appwatcher.agent` profile. Likely Team IDs go in as a comment, never as a value.
 - **Copy as CSV** copies whatever is currently filtered.
 
 ## Updating the data
