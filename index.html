@@ -43,7 +43,7 @@ button,input,select{font:inherit}
 .bar{position:sticky;top:0;z-index:20;background:light-dark(rgba(240,247,255,.72),rgba(6,16,30,.72));backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--edge-soft)}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
 .logo{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 20px/1 var(--display);letter-spacing:-.02em}
-.logo small{font:500 13px Inter,sans-serif;color:var(--muted);letter-spacing:0}
+.logo small{font:500 13px Inter,sans-serif;color:var(--body);letter-spacing:0}
 .bar nav{display:flex;align-items:center;gap:6px}
 .bar nav a{color:var(--body);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:10px}.bar nav a:hover{color:var(--ink);background:var(--chip)}
 .kbd{font:600 12px var(--mono);color:var(--azure);background:var(--card-solid);border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
@@ -122,7 +122,7 @@ button,input,select{font:inherit}
 .pill-btn[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
 .filters select{min-height:40px;border:1px solid var(--edge);border-radius:12px;background:var(--card-solid);color:var(--ink);padding:0 12px;font-size:16px}
 .filters .end{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count{font-size:14px;color:var(--body);font-variant-numeric:tabular-nums}
 .btn{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:var(--card-solid);color:var(--ink);cursor:pointer;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .btn:hover{border-color:var(--sky)}
 .btn.primary{background:var(--cobalt);border-color:var(--cobalt);color:#fff}.btn.primary:hover{background:var(--cobalt-hover)}
@@ -188,7 +188,7 @@ body.has-tray .pager{padding-bottom:110px}
 @media(max-width:600px){.tray{bottom:10px;padding:10px;gap:8px}.tray .label{width:100%}.tray .btn{flex:1 1 auto;padding:0 10px;min-height:36px}#pickReview{display:none}body.has-tray .pager{padding-bottom:150px}}
 .more{background:none;border:0;color:var(--link);font-weight:600;font-size:14px;cursor:pointer;min-height:36px;padding:0 4px;border-radius:8px}
 .more:hover{text-decoration:underline}
-.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--muted)}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--body)}
 .pager{display:flex;justify-content:center;padding:14px 0 48px}
 .drop{display:grid;place-items:center;gap:6px;text-align:center;border:2px dashed var(--edge);border-radius:16px;padding:22px;background:var(--chip);cursor:pointer}
 .drop.over{border-color:var(--cobalt);background:light-dark(#e0f2fe,#10304f)}
@@ -253,7 +253,7 @@ textarea:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 4px light-d
 footer{border-top:1px solid var(--edge-soft);background:light-dark(rgba(255,255,255,.55),rgba(6,16,30,.6));padding:22px 0;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
 footer .logo{font-size:17px}
-footer p{margin:0;max-width:80ch;color:var(--muted)}
+footer p{margin:0;max-width:80ch;color:var(--body)}
 </style>
 <footer>
   <div class="wrap">
