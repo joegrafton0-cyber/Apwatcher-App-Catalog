@@ -1,3 +1,5 @@
+<img src="appwatcher-logo.svg" alt="AppWatcher" width="240">
+
 # AppWatcher – bundle ID and Team ID lookup
 
 A searchable page of macOS app identifiers for building AppWatcher allowlists, in the AppWatcher brand. For each app it shows the bundle ID, the Team ID where known, and a ready-made allowlist entry, so nobody has to run `codesign` to look them up.
@@ -8,6 +10,7 @@ A searchable page of macOS app identifiers for building AppWatcher allowlists, i
 |---|---|
 | `index.html` | The page. Loads `apps.json`. |
 | `apps.json` | The data: one app per line. |
+| `appwatcher-logo.svg` | The AppWatcher logo, used at the top of this README |
 
 The scripts that build and update `apps.json` (`collect-app-ids.zsh`, `collect-from-installers.zsh`, `merge-app-ids.zsh`) are kept in a separate, private repository.
 
