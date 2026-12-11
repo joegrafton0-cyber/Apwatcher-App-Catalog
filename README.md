@@ -13,10 +13,13 @@ A searchable page of macOS app identifiers for building AppWatcher allowlists, i
 
 ## What's in the data
 
-- **1,053 apps** with name, developer, category and bundle ID, from the source spreadsheet.
+- **1,753 apps.** 1,053 have a bundle ID, from the source spreadsheet. 700 more come from Installomator, by name and Team ID only.
 - **13 confirmed Team IDs**, checked against published sources and linked from each app's details.
-- **Every bundle ID is complete.** The 41 that were cut short in the source spreadsheet have been replaced with their full IDs. If a new entry ever ends in `…`, the page flags it as cut short and offers no copy button.
-- The page also shows a **likely** Team ID for apps by a developer that already has a confirmed one (for example, other Microsoft apps). It's labelled as such and isn't put into allowlist entries until confirmed.
+- **1,195 Team IDs from [Installomator](https://github.com/Installomator/Installomator)** (Apache License 2.0): the Team ID each Installomator label checks downloads against. For apps already in the list, matched by app name, so confirm with `codesign` before relying on one. Stored as `installomatorTeamId` and `installomatorLabel`.
+- **Likely** Team IDs are worked out on the page from other apps by the same developer.
+- **Every bundle ID is complete.** If a new entry ever ends in `…`, the page flags it as cut short and offers no copy button.
+
+To refresh from Installomator later, clone it and repeat the match. The merge script folds a name-only entry into an app of the same name once the collector reads its bundle ID.
 
 ## The page
 

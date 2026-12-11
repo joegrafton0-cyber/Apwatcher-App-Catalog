@@ -103,9 +103,10 @@ button,input,select{font:inherit}
     <div class="seg" role="group" aria-label="Team ID status" id="seg">
       <button type="button" data-s="" aria-pressed="true">All</button>
       <button type="button" data-s="need" aria-pressed="false">Needs checking</button>
-      <button type="button" data-s="likely" aria-pressed="false">Likely</button>
       <button type="button" data-s="ok" aria-pressed="false">Confirmed</button>
-      <button type="button" data-s="cut" aria-pressed="false">Cut short</button>
+      <button type="button" data-s="inst" aria-pressed="false">Installomator</button>
+      <button type="button" data-s="likely" aria-pressed="false">Likely</button>
+      <button type="button" data-s="nobundle" aria-pressed="false">No bundle ID</button>
     </div>
     <label for="cat" style="position:absolute;left:-9999px">Category</label>
     <select id="cat"><option value="">All categories</option></select>
@@ -129,7 +130,7 @@ td.app span{font-size:13px;color:var(--muted)}
 .cp{min-height:32px;padding:0 10px;font-size:13px;font-weight:600;color:var(--brand-ink);background:transparent;border:1px solid var(--line);border-radius:6px;cursor:pointer}
 .cp:hover{border-color:var(--brand-ink)}.cp[data-ok]{color:var(--ok-ink);border-color:var(--ok-ink)}
 .pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;white-space:nowrap;padding:5px 10px 5px 8px;border-radius:10px;background:var(--raised)}
-.pill.ok{color:var(--ok-ink)}.pill.likely{color:var(--brand-ink)}.pill.none{color:var(--muted)}.pill.cut{color:var(--alert-ink)}
+.pill.ok{color:var(--ok-ink)}.pill.inst{color:var(--brand-ink)}.pill.likely{color:var(--muted)}.pill.likely::before{background:#8ea4ff}.pill.none{color:var(--muted)}.pill.cut{color:var(--alert-ink)}
 .pill::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
 .pill.cut::before{background:var(--alert)}
 .none-t{font-size:14px;color:var(--muted)}
@@ -175,15 +176,16 @@ tr.det td{background:var(--raised);padding:18px 14px 20px}
       <h2>Status key</h2>
       <ul class="key">
         <li><span class="pill ok">Confirmed</span><span>Team ID checked against a published source, or read from the app with <code>codesign</code>.</span></li>
+        <li><span class="pill inst">Installomator</span><span>The Team ID that Installomator's label for this app checks downloads against, matched to the app by name.</span></li>
         <li><span class="pill likely">Likely</span><span>The developer's Team ID from another of their apps. Most developers use one, but confirm before relying on it.</span></li>
         <li><span class="pill none">Not recorded</span><span>No Team ID yet. The allowlist entry matches on bundle ID alone until you add one.</span></li>
-        <li><span class="pill cut">Cut short</span><span>The bundle ID was truncated in the source list. Read the full one from the app.</span></li>
+        <li><span class="pill cut">No bundle ID</span><span>Known from Installomator by name and Team ID only. Read the bundle ID from the app to narrow its allowlist entry.</span></li>
       </ul>
     </div>
     <div>
       <h2>Allowlist entries</h2>
       <p>Open an app's details for an entry to paste into the <code>Allowlist</code> array of the <code>com.appwatcher.agent</code> profile, or type the same values into the Jamf form.</p>
-      <p>Likely Team IDs go in as a comment, not a value, so nothing unconfirmed is approved by accident.</p>
+      <p>Confirmed and Installomator Team IDs go in as values. Likely ones go in as a comment, so nothing unconfirmed is approved by accident. An entry with no bundle ID approves every app from that developer: add the bundle ID to narrow it.</p>
     </div>
     <div id="missing">
       <h2>Add a Team ID</h2>
@@ -204,7 +206,7 @@ footer .logo{font-size:18px}
 <footer>
   <div class="wrap">
     <span class="logo"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1240E0"/><path d="M8 32c6.4-10.4 14.4-15.6 24-15.6S49.6 21.6 56 32c-6.4 10.4-14.4 15.6-24 15.6S14.4 42.4 8 32z" fill="#fff"/><rect x="24" y="24" width="16" height="16" rx="4.5" fill="#FF4D2E"/></svg>AppWatcher</span>
-    <span>Know what lands on your Macs. Bundle IDs and Team IDs belong to their developers. Updated <span id="upd">–</span>.</span>
+    <span>Know what lands on your Macs. Bundle IDs and Team IDs belong to their developers. Team IDs marked Installomator come from the <a href="https://github.com/Installomator/Installomator" style="color:#8ea4ff">Installomator</a> project (Apache License 2.0). Updated <span id="upd">–</span>.</span>
   </div>
 </footer>
 
@@ -222,54 +224,61 @@ footer .logo{font-size:18px}
   const devTeam = new Map();
 
   // ok | likely | none, plus cut (bundle ID truncated)
-  const state = (a) => a.teamId ? 'ok' : devTeam.has(norm(a.developer)) ? 'likely' : 'none';
-  const teamOf = (a) => a.teamId || devTeam.get(norm(a.developer)) || '';
-  const PILL = { ok: 'Confirmed', likely: 'Likely', none: 'Not recorded', cut: 'Cut short' };
+  const state = (a) => a.teamId ? 'ok' : a.installomatorTeamId ? 'inst' : devTeam.has(norm(a.developer)) ? 'likely' : 'none';
+  const teamOf = (a) => a.teamId || a.installomatorTeamId || devTeam.get(norm(a.developer)) || '';
+  const keyOf = (a) => a.bundleId || 'name:' + a.name;
+  const PILL = { ok: 'Confirmed', inst: 'Installomator', likely: 'Likely', none: 'Not recorded', cut: 'Cut short' };
+  const LABEL_URL = (l) => `https://github.com/Installomator/Installomator/blob/main/fragments/labels/${encodeURIComponent(l)}.sh`;
 
   const entry = (a) => {
     const s = state(a);
     const out = ['<dict>', `    <key>Note</key>\n    <string>${esc(a.name)}</string>`];
     if (s === 'ok') out.push(`    <key>TeamID</key>\n    <string>${esc(a.teamId)}</string>`);
+    if (s === 'inst') out.push(`    <!-- Team ID from Installomator's ${esc(a.installomatorLabel)} label -->`, `    <key>TeamID</key>\n    <string>${esc(a.installomatorTeamId)}</string>`);
     if (s === 'likely') out.push(`    <!-- Likely Team ID ${esc(teamOf(a))}: confirm with codesign, then add it -->`);
     if (s === 'none') out.push('    <!-- Add the TeamID once known (codesign -dv) -->');
-    out.push(`    <key>BundleID</key>\n    <string>${esc(a.bundleId)}</string>`, '</dict>');
+    if (a.bundleId) out.push(`    <key>BundleID</key>\n    <string>${esc(a.bundleId)}</string>`);
+    else out.push('    <!-- No BundleID yet: this allows every app from this developer -->');
+    out.push('</dict>');
     return out.join('\n');
   };
 
   const cp = (i, f, label) => `<button class="cp" type="button" data-i="${i}" data-f="${f}">${label || 'Copy'}</button>`;
 
   function row(a, i) {
-    const s = state(a), k = a.bundleId, t = teamOf(a);
-    const pills = `<span class="pill ${s}">${PILL[s]}</span>${a.truncated ? ' <span class="pill cut">Cut short</span>' : ''}`;
+    const s = state(a), k = keyOf(a), t = teamOf(a);
+    const pills = `<span class="pill ${s}">${PILL[s]}</span>${a.truncated ? ' <span class="pill cut">Cut short</span>' : ''}${a.bundleId ? '' : ' <span class="pill cut">No bundle ID</span>'}`;
     return `<tr class="row">
       <td class="app" data-l="App"><b>${esc(a.name)}</b><span>${esc(a.developer || '')}${a.category ? ' · ' + esc(a.category) : ''}</span><br>
         <button class="more" type="button" data-k="${esc(k)}" aria-expanded="${open.has(k)}">${open.has(k) ? 'Hide details' : 'Allowlist entry'}</button></td>
-      <td data-l="Bundle ID"><div class="id"><code>${esc(a.bundleId)}</code>${a.truncated ? '' : cp(i, 'bundleId')}</div></td>
+      <td data-l="Bundle ID">${a.bundleId ? `<div class="id"><code>${esc(a.bundleId)}</code>${a.truncated ? '' : cp(i, 'bundleId')}</div>` : '<span class="none-t">Not recorded</span>'}</td>
       <td data-l="Team ID">${t ? `<div class="id"><code>${esc(t)}</code>${cp(i, 'teamId')}</div>` : '<span class="none-t">–</span>'}</td>
       <td data-l="Status">${pills}</td>
     </tr>${open.has(k) ? detail(a, i) : ''}`;
   }
 
   function detail(a, i) {
-    const src = (a.sources || []).map((s) => s.url ? `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>` : esc(s.label)).join(', ');
+    let src = (a.sources || []).map((s) => s.url ? `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>` : esc(s.label)).join(', ');
+    if (!a.teamId && a.installomatorLabel) src = `Installomator label <a href="${esc(LABEL_URL(a.installomatorLabel))}" rel="noopener">${esc(a.installomatorLabel)}</a>, matched by app name`;
     return `<tr class="det"><td colspan="4"><div class="dg">
       <div><h3>AppWatcher allowlist entry</h3><pre>${esc(entry(a))}</pre>${a.truncated ? '<p class="warn">Fix the bundle ID before using this entry.</p>' : cp(i, 'entry', 'Copy entry')}</div>
       <div><h3>Check it on a Mac</h3><pre>codesign -dv "/Applications/${esc(a.name.replace(/"/g, ''))}.app" 2&gt;&amp;1 | grep -E '^(Identifier|TeamIdentifier)='</pre><p>The app's file name can differ from its display name.</p></div>
       <div><h3>${a.requirement ? 'Code requirement' : 'Source'}</h3>${a.requirement ? `<pre>${esc(a.requirement)}</pre>${cp(i, 'requirement', 'Copy requirement')}` : ''}
-        <p>${src ? `Team ID checked ${esc(a.checked || '')}: ${src}` : 'Team ID not checked yet for this app.'}</p></div>
+        <p>${src ? (a.teamId ? `Team ID checked ${esc(a.checked || '')}: ${src}` : `Team ID from ${src}. Confirm with codesign.`) : 'Team ID not checked yet for this app.'}</p></div>
     </div></td></tr>`;
   }
 
   const match = (a) => status === '' ? true
     : status === 'need' ? state(a) !== 'ok'
     : status === 'cut' ? !!a.truncated
+    : status === 'nobundle' ? !a.bundleId
     : state(a) === status;
 
   function render() {
     const q = $('q').value.trim().toLowerCase();
     const cat = $('cat').value;
     shown = all.filter((a) => match(a) && (!cat || a.category === cat) &&
-      (!q || [a.name, a.developer, a.bundleId, teamOf(a)].some((v) => String(v || '').toLowerCase().includes(q))));
+      (!q || [a.name, a.developer, a.bundleId, teamOf(a), a.installomatorLabel].some((v) => String(v || '').toLowerCase().includes(q))));
     const vis = shown.slice(0, limit);
     $('count').textContent = `${n(shown.length)} of ${n(all.length)} apps`;
     $('rows').innerHTML = vis.length ? vis.map(row).join('')
@@ -308,8 +317,8 @@ footer .logo{font-size:18px}
 
   const cell = (v) => /[",\n]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
   $('csv').addEventListener('click', (e) => {
-    const lines = [['Name', 'Developer', 'Category', 'Bundle ID', 'Team ID', 'Status', 'Bundle ID cut short'].join(',')]
-      .concat(shown.map((a) => [a.name, a.developer, a.category, a.bundleId, teamOf(a), PILL[state(a)], a.truncated ? 'yes' : ''].map(cell).join(',')));
+    const lines = [['Name', 'Developer', 'Category', 'Bundle ID', 'Team ID', 'Status', 'Installomator label'].join(',')]
+      .concat(shown.map((a) => [a.name, a.developer, a.category, a.bundleId, teamOf(a), PILL[state(a)], a.installomatorLabel].map(cell).join(',')));
     copy(lines.join('\n'), e.currentTarget);
   });
 
@@ -321,17 +330,18 @@ footer .logo{font-size:18px}
   fetch('apps.json')
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((data) => {
-      all = (Array.isArray(data) ? data : data.apps || []).filter((a) => a && a.bundleId)
+      all = (Array.isArray(data) ? data : data.apps || []).filter((a) => a && (a.bundleId || a.name))
         .sort((x, y) => String(x.name).localeCompare(String(y.name), 'en', { sensitivity: 'base' }));
       for (const a of all) if (a.teamId && a.developer && !devTeam.has(norm(a.developer))) devTeam.set(norm(a.developer), a.teamId);
+      for (const a of all) if (a.installomatorTeamId && a.developer && !devTeam.has(norm(a.developer))) devTeam.set(norm(a.developer), a.installomatorTeamId);
 
-      const c = { ok: 0, likely: 0, none: 0, cut: 0 };
-      for (const a of all) { c[state(a)]++; if (a.truncated) c.cut++; }
-      $('c-need').textContent = n(all.length - c.ok);
-      $('c-sub').textContent = `of ${n(all.length)} apps still need a confirmed Team ID`;
-      const parts = [['ok', 'Confirmed', '#5fd38f'], ['likely', 'Likely', '#8ea4ff'], ['none', 'Not recorded', '#5b6275']];
+      const c = { ok: 0, inst: 0, likely: 0, none: 0, nobundle: 0 };
+      for (const a of all) { c[state(a)]++; if (!a.bundleId) c.nobundle++; }
+      $('c-need').textContent = n(c.ok + c.inst + c.likely);
+      $('c-sub').textContent = `of ${n(all.length)} apps have a Team ID (${n(c.ok)} confirmed)`;
+      const parts = [['ok', 'Confirmed', '#5fd38f'], ['inst', 'Installomator', '#3d6bff'], ['likely', 'Likely', '#8ea4ff'], ['none', 'Not recorded', '#5b6275']];
       $('bar').innerHTML = parts.map(([k, , col]) => `<i style="width:${(c[k] / all.length) * 100}%;min-width:${c[k] ? 4 : 0}px;background:${col}"></i>`).join('');
-      $('legend').innerHTML = parts.concat([['cut', 'Cut short IDs', '#ff4d2e']]).map(([k, label, col]) =>
+      $('legend').innerHTML = parts.concat([['nobundle', 'No bundle ID', '#ff4d2e']]).map(([k, label, col]) =>
         `<li><button type="button" data-s="${k}"><span class="dot" style="background:${col}"></span><span>${label}</span><em>${n(c[k])}</em></button></li>`).join('');
 
       const cats = [...new Set(all.map((a) => a.category).filter(Boolean))].sort();
