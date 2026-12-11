@@ -16,7 +16,7 @@ The scripts that build and update `apps.json` (`collect-app-ids.zsh`, `collect-f
 
 ## What's in the data
 
-- **3,522 apps**, from three sources:
+- **3,636 apps**, from three sources:
   - the original spreadsheet (1,053 apps with bundle IDs and categories),
   - **[Installomator](https://github.com/Installomator/Installomator)** (Apache License 2.0): the Team ID each label checks downloads against, matched to apps by name,
   - **public [AutoPkg](https://github.com/autopkg) recipe repositories**: the bundle ID and Team ID in each recipe's code-signature check, matched by exact bundle ID.
@@ -32,10 +32,16 @@ The scripts that build and update `apps.json` (`collect-app-ids.zsh`, `collect-f
 - **Status labels**: Confirmed, AutoPkg, Installomator, Likely, Sources disagree and Not recorded.
 - **Details window** per app: bundle ID, Team ID and Apple App ID with copy buttons, an allowlist entry ready to paste into the `com.appwatcher.agent` profile. Likely Team IDs go in as a comment, never as a value.
 - **Copy as CSV** copies whatever is currently filtered.
+- **Build an allowlist**: press **+ Allowlist** on any app (or `a` in its details). A bar at the bottom copies the whole `Allowlist` array or downloads it as a plist. Picks are kept in the browser only.
+- **Check my apps**: drop in a Jamf Pro search export (with an *Application Bundle ID* or *Application Title* column), the output of `appwatcher list`, or bundle IDs one per line. It shows which apps the catalog knows, which still need a Team ID, which it doesn't know, and any Team ID your Macs report differently. One click adds the known ones to the allowlist or filters the catalog to them. The file is read in the browser and never uploaded.
+- **Links to an app**: `…/#app=com.tinyspeck.slackmacgap` opens that app's details. **Copy link to this app** is in every details window.
+- **Suggest a correction** opens a pre-filled GitHub issue in this repository (enable Issues in the repo settings, and add a `correction` label if you want them tagged).
 
 ## Updating the data
 
 `apps.json` is updated from a private repository of scripts: one reads installed apps with `codesign`, one reads downloaded DMG, PKG and ZIP files without installing them, and one merges the results. Values read from an app replace values from the other sources and become Confirmed.
+
+Every night a GitHub Action in that private repository re-reads Installomator and the public AutoPkg recipes and commits `apps.json` here when something changed. Confirmed Team IDs are never changed by it.
 
 ## Publishing
 

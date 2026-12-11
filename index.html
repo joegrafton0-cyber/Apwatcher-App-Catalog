@@ -23,6 +23,7 @@
 --display:"Space Grotesk","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scrollbar-color:#7dd3fc var(--bg2);scroll-padding-top:90px}
 ::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:var(--bg2)}
 ::-webkit-scrollbar-thumb{background:#7dd3fc;border-radius:8px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:#38bdf8}
@@ -48,7 +49,7 @@ button,input,select{font:inherit}
 .kbd{font:600 12px var(--mono);color:var(--azure);background:var(--card-solid);border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
 .icon-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--edge);background:var(--card-solid);color:var(--body);cursor:pointer;font-size:14px}
 .icon-btn:hover{border-color:var(--sky);color:var(--ink)}
-@media(max-width:760px){.bar nav a{display:none}.logo small{display:none}}
+@media(max-width:760px){.bar nav a{display:none}.logo small{display:none}#helpBtn{display:none}}
 </style>
 <header class="bar">
   <div class="wrap">
@@ -58,6 +59,7 @@ button,input,select{font:inherit}
     </a>
     <nav aria-label="Page">
       <a href="#catalog">Catalog</a><a href="#key">Status key</a><a href="#missing">Add a Team ID</a>
+      <button class="icon-btn" type="button" id="importBtn" aria-haspopup="dialog">Check my apps</button>
       <button class="icon-btn" type="button" id="helpBtn" aria-haspopup="dialog"><span class="kbd">?</span> Shortcuts</button>
     </nav>
   </div>
@@ -93,7 +95,7 @@ button,input,select{font:inherit}
     <div>
       <p class="eyebrow">Bundle IDs and Team IDs for Mac admins</p>
       <h1>AppWatcher App Catalog</h1>
-      <p class="lead">Over three thousand macOS apps, each with its bundle ID, its Team ID and how sure we are of it. Copy an identifier or a ready-made allowlist entry without opening Terminal.</p>
+      <p class="lead">Over three thousand macOS apps, each with its bundle ID, its Team ID and how sure we are of it. Copy an identifier, build an allowlist from the apps you approve, or check a Jamf export against the catalog.</p>
       <form class="search" role="search" id="finder">
         <label for="q" style="position:absolute;left:-9999px">Search by app, developer, bundle ID or Team ID</label>
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#38bdf8" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -138,6 +140,7 @@ button,input,select{font:inherit}
       <button class="pill-btn" type="button" data-s="conflict" aria-pressed="false">Sources disagree</button>
       <button class="pill-btn" type="button" data-s="nobundle" aria-pressed="false">No bundle ID</button>
     </div>
+    <button class="pill-btn yours" type="button" id="yoursPill" aria-pressed="true" hidden></button>
     <label for="cat" style="position:absolute;left:-9999px">Category</label>
     <select id="cat"><option value="">All categories</option></select>
     <div class="end">
@@ -172,10 +175,37 @@ button,input,select{font:inherit}
 .b-none{color:light-dark(#64748b,#94a3b8);background:light-dark(#f8fafc,rgba(148,163,184,.10))}
 .b-conflict{color:light-dark(#be123c,#fda4af);background:light-dark(#ffe4e6,rgba(244,63,94,.16))}
 .b-nobundle{color:light-dark(#b45309,#fcd34d);background:light-dark(#fef3c7,rgba(245,158,11,.16))}
+.pick{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);background:var(--card-solid);color:var(--link);font-weight:600;font-size:13px;cursor:pointer;flex:none}
+.pick:hover{border-color:var(--sky)}
+.pick[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.card.picked{border-color:var(--cobalt);box-shadow:0 0 0 1px var(--cobalt),0 8px 24px light-dark(rgba(18,64,224,.14),rgba(0,0,0,.4))}
+.foot-actions{display:flex;align-items:center;gap:6px}
+.pill-btn.yours[aria-pressed=true]{background:light-dark(#e0f2fe,#10304f);border-color:var(--sky);color:var(--ink)}
+.tray{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;width:min(860px,calc(100vw - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 14px 12px 18px;border-radius:18px;border:1px solid var(--edge);background:light-dark(rgba(255,255,255,.9),rgba(13,27,48,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px light-dark(rgba(14,116,144,.22),rgba(0,0,0,.55))}
+.tray b{font:700 22px/1 var(--display);color:var(--ink)}
+.tray .label{color:var(--body);font-size:14px;margin-right:auto}
+body.has-tray .pager{padding-bottom:110px}
+@media(max-width:600px){.tray{bottom:10px;padding:10px;gap:8px}.tray .label{width:100%}.tray .btn{flex:1 1 auto;padding:0 10px;min-height:36px}#pickReview{display:none}body.has-tray .pager{padding-bottom:150px}}
 .more{background:none;border:0;color:var(--link);font-weight:600;font-size:14px;cursor:pointer;min-height:36px;padding:0 4px;border-radius:8px}
 .more:hover{text-decoration:underline}
 .empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--muted)}
 .pager{display:flex;justify-content:center;padding:14px 0 48px}
+.drop{display:grid;place-items:center;gap:6px;text-align:center;border:2px dashed var(--edge);border-radius:16px;padding:22px;background:var(--chip);cursor:pointer}
+.drop.over{border-color:var(--cobalt);background:light-dark(#e0f2fe,#10304f)}
+.drop b{color:var(--ink)}
+textarea{width:100%;min-height:110px;border:1px solid var(--edge);border-radius:12px;background:var(--card-solid);color:var(--ink);font:13px/1.5 var(--mono);padding:10px 12px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 4px light-dark(rgba(56,189,248,.22),rgba(56,189,248,.25))}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--edge-soft);border-radius:14px;padding:12px 14px;background:var(--chip)}
+.stat b{display:block;font:700 28px/1 var(--display);color:var(--ink)}
+.stat span{font-size:13px}
+.rows{max-height:320px;overflow:auto;border:1px solid var(--edge-soft);border-radius:12px}
+.rows table{width:100%;border-collapse:collapse;font-size:13.5px}
+.rows th{position:sticky;top:0;background:var(--card-solid);text-align:left;font-weight:600;color:var(--ink);padding:8px 10px;border-bottom:1px solid var(--edge)}
+.rows td{padding:7px 10px;border-bottom:1px solid var(--edge-soft);vertical-align:top}
+.rows td.n{text-align:right;font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:13px;color:var(--muted)}
 </style>
 <main class="wrap">
   <div class="grid" id="grid" aria-live="polite"></div>
@@ -206,7 +236,7 @@ button,input,select{font:inherit}
     </div>
     <div class="panel">
       <h2>Allowlist entries</h2>
-      <p>Each app's details give an entry for the <code>Allowlist</code> array of the <code>com.appwatcher.agent</code> profile, or the same values to type into the Jamf form.</p>
+      <p>Press <b>+ Allowlist</b> on the apps you approve, then copy the whole <code>Allowlist</code> array or download it as a plist for the <code>com.appwatcher.agent</code> profile. Your picks stay in this browser. <b>Check my apps</b> reads a Jamf export and adds the ones the catalog knows in one go.</p>
       <p>Confirmed, AutoPkg and Installomator Team IDs go in as values. Likely or disputed ones go in as a comment, so nothing unconfirmed is approved by accident. An entry without a bundle ID approves every app from that developer.</p>
     </div>
     <div class="panel" id="missing">
@@ -249,6 +279,31 @@ dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));ba
 .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;font-size:15px;margin:0}
 .keys dt{text-align:right}.keys dd{margin:0}
 </style>
+<div class="tray" id="tray" role="region" aria-label="Your allowlist" hidden>
+  <div class="label"><b id="pickCount">0</b> <span id="pickWord">apps</span> in your allowlist</div>
+  <button class="btn" type="button" id="pickReview">Show them</button>
+  <button class="btn" type="button" id="pickCopy">Copy allowlist</button>
+  <button class="btn primary" type="button" id="pickDownload">Download .plist</button>
+  <button class="btn" type="button" id="pickClear">Clear</button>
+</div>
+
+<dialog id="importer" aria-labelledby="i-title">
+  <div class="dlg-head"><div><h2 id="i-title">Check my apps</h2><div class="by">See which of your apps the catalog knows, and build an allowlist from them.</div></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dlg-body">
+    <div id="i-input">
+      <label class="drop" id="drop" for="file">
+        <b>Drop a CSV or text file here, or choose one</b>
+        <span class="note">A Jamf Pro search export with an Application Bundle ID or Application Title column, the output of <code>appwatcher list</code>, or bundle IDs one per line. The file is read in your browser and never uploaded.</span>
+        <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain" style="position:absolute;left:-9999px">
+      </label>
+      <p class="note" style="margin:12px 0 6px">Or paste it:</p>
+      <textarea id="paste" placeholder="com.tinyspeck.slackmacgap&#10;com.google.Chrome&#10;us.zoom.xos"></textarea>
+      <div class="actions" style="margin-top:10px"><button class="btn primary" type="button" id="checkBtn">Check</button></div>
+    </div>
+    <div id="i-result" hidden></div>
+  </div>
+</dialog>
+
 <dialog id="details" aria-labelledby="d-title">
   <div class="dlg-head"><div><h2 id="d-title"></h2><div class="by" id="d-by"></div></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
   <div class="dlg-body" id="d-body"></div>
@@ -261,6 +316,7 @@ dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));ba
       <dt><span class="kbd">Esc</span></dt><dd>Close a window, or clear the search</dd>
       <dt><span class="kbd">1</span>–<span class="kbd">8</span></dt><dd>Status filter: All, Needs checking, Confirmed, AutoPkg, Installomator, Likely, Sources disagree, No bundle ID</dd>
       <dt><span class="kbd">Enter</span></dt><dd>In the search box: open the first result</dd>
+      <dt><span class="kbd">a</span></dt><dd>In an app's details: add it to, or take it out of, your allowlist</dd>
       <dt><span class="kbd">?</span></dt><dd>This list</dd>
     </dl>
   </div>
@@ -272,7 +328,16 @@ dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));ba
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n = (x) => x.toLocaleString('en-GB');
   const PAGE = 60;
-  let all = [], shown = [], limit = PAGE, status = '', current = null;
+  let all = [], shown = [], limit = PAGE, status = '', current = null, yours = null;
+  const byKey = new Map();
+  const keyOf = (a) => a.bundleId || 'name:' + a.name;
+
+  // Your allowlist is kept in this browser only.
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem('aw-allowlist') || '[]'); } catch (e) { return []; } },
+    set(v) { try { localStorage.setItem('aw-allowlist', JSON.stringify(v)); } catch (e) { /* private mode: keep it in memory */ } },
+  };
+  let picked = new Set(store.get());
 
   const norm = (d) => String(d || '').toLowerCase().replace(/[.,()]/g, ' ').split(/\s+/)
     .filter((w) => w && !['inc', 'llc', 'ltd', 'limited', 'corporation', 'corp', 'gmbh', 'co', 'pty', 'software', 'systems', 'the'].includes(w)).join(' ');
@@ -284,6 +349,17 @@ dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));ba
   const candidates = (a) => [...new Set([...(a.autopkgTeams || []), a.autopkgTeamId, a.installomatorTeamId].filter(Boolean))];
   const LABEL = { ok: 'Confirmed', autopkg: 'AutoPkg', inst: 'Installomator', likely: 'Likely', conflict: 'Sources disagree', none: 'Not recorded' };
   const LABEL_URL = (l) => `https://github.com/Installomator/Installomator/blob/main/fragments/labels/${encodeURIComponent(l)}.sh`;
+
+  // Where to file corrections: the GitHub repo this page is served from (owner.github.io/repo),
+  // or the repo named in <meta name="appwatcher:repo" content="owner/repo">.
+  const repo = (() => {
+    const meta = document.querySelector('meta[name="appwatcher:repo"]')?.content?.trim();
+    if (meta) return meta;
+    const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+    if (!m) return '';
+    const first = location.pathname.split('/').filter(Boolean)[0];
+    return `${m[1]}/${first && !first.includes('.') ? first : m[1] + '.github.io'}`;
+  })();
 
   const entry = (a) => {
     const s = state(a);
@@ -299,25 +375,42 @@ dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));ba
     out.push('</dict>');
     return out.join('\n');
   };
+  const pickedApps = () => [...picked].map((k) => byKey.get(k)).filter(Boolean).sort((x, y) => x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }));
+  const allowlistXML = (apps) => '<key>Allowlist</key>\n<array>\n' + apps.map((a) => entry(a).replace(/^/gm, '    ')).join('\n') + '\n</array>';
+  const plistFile = (apps) => {
+    const unsure = apps.filter((a) => !['ok', 'autopkg', 'inst'].includes(state(a))).length;
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n' +
+      `    <!-- AppWatcher allowlist from the App Catalog, ${new Date().toISOString().slice(0, 10)}: ${apps.length} apps` +
+      (unsure ? `, ${unsure} still need a Team ID confirmed with codesign` : '') + '.\n' +
+      '         Merge into the com.appwatcher.agent profile: uploading this file on its own replaces the other settings. -->\n' +
+      allowlistXML(apps).replace(/^/gm, '    ') + '\n</dict>\n</plist>\n';
+  };
 
   const badges = (a) => {
     const s = state(a);
     return `<span class="badge b-${s}">${LABEL[s]}</span>${a.bundleId ? '' : '<span class="badge b-nobundle">No bundle ID</span>'}`;
   };
-  const cp = (i, f, label) => `<button class="cp" type="button" data-i="${i}" data-f="${f}">${label || 'Copy'}</button>`;
-
-  function card(a, i) {
-    const t = teamOf(a), s = state(a);
-    const team = t ? `<code>${esc(t)}</code>${cp(i, 'teamId')}`
-      : s === 'conflict' ? `<code>${candidates(a).map(esc).join(' · ')}</code>`
+  const cp = (k, f, label) => `<button class="cp" type="button" data-k="${esc(k)}" data-f="${f}">${label || 'Copy'}</button>`;
+  const pickBtn = (a) => {
+    const on = picked.has(keyOf(a));
+    return `<button class="pick" type="button" data-pick="${esc(keyOf(a))}" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Add'} ${esc(a.name)} ${on ? 'from' : 'to'} your allowlist">${on ? 'Added ✓' : '+ Allowlist'}</button>`;
+  };
+  const teamCell = (a, k) => {
+    const t = teamOf(a);
+    return t ? `<code>${esc(t)}</code>${cp(k, 'teamId')}`
+      : state(a) === 'conflict' ? `<code>${candidates(a).map(esc).join(' · ')}</code>`
       : '<span class="none">Not recorded</span>';
-    return `<article class="card">
+  };
+
+  function card(a) {
+    const k = keyOf(a);
+    return `<article class="card${picked.has(k) ? ' picked' : ''}">
       <div class="card-head"><div><h3>${esc(a.name)}</h3><div class="by">${esc(a.developer || 'Developer not recorded')}${a.category ? ' · ' + esc(a.category) : ''}</div></div></div>
       <div class="ids">
-        <div class="id"><label>Bundle ID</label>${a.bundleId ? `<code>${esc(a.bundleId)}</code>${cp(i, 'bundleId')}` : '<span class="none">Not recorded</span>'}</div>
-        <div class="id"><label>Team ID</label>${team}</div>
+        <div class="id"><label>Bundle ID</label>${a.bundleId ? `<code>${esc(a.bundleId)}</code>${cp(k, 'bundleId')}` : '<span class="none">Not recorded</span>'}</div>
+        <div class="id"><label>Team ID</label>${teamCell(a, k)}</div>
       </div>
-      <div class="card-foot"><div class="badges">${badges(a)}</div><button class="more" type="button" data-open="${i}">Details</button></div>
+      <div class="card-foot"><div class="badges">${badges(a)}</div><div class="foot-actions">${pickBtn(a)}<button class="more" type="button" data-open="${esc(k)}">Details</button></div></div>
     </article>`;
   }
 
@@ -333,36 +426,51 @@ dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));ba
     return parts.length ? parts.join('<br>') + '<br>Confirm with codesign before relying on it.' : 'No Team ID recorded yet.';
   }
 
-  function openDetails(i) {
-    const a = shown[i]; if (!a) return;
-    current = i;
-    const t = teamOf(a);
+  const linkFor = (a) => `${location.origin}${location.pathname}#app=${encodeURIComponent(keyOf(a))}`;
+  function issueURL(a) {
+    if (!repo) return '';
+    const body = [`**App:** ${a.name}`, `**Bundle ID:** ${a.bundleId || 'not recorded'}`, `**Team ID in the catalog:** ${teamOf(a) || 'not recorded'} (${LABEL[state(a)]})`,
+      '', '**What should it be?**', '', '**How did you check?** (for example the output of `codesign -dv "/Applications/App.app" 2>&1 | grep TeamIdentifier`)', '', `Catalog link: ${linkFor(a)}`].join('\n');
+    return `https://github.com/${repo}/issues/new?title=${encodeURIComponent('Correction: ' + a.name)}&body=${encodeURIComponent(body)}&labels=correction`;
+  }
+
+  function openApp(a) {
+    if (!a) return;
+    current = a;
+    const k = keyOf(a), t = teamOf(a), issue = issueURL(a);
     $('d-title').textContent = a.name;
     $('d-by').innerHTML = `${esc(a.developer || 'Developer not recorded')}${a.category ? ' · ' + esc(a.category) : ''} &nbsp;${badges(a)}`;
     $('d-body').innerHTML = `
       <div class="ids">
-        <div class="id"><label>Bundle ID</label>${a.bundleId ? `<code>${esc(a.bundleId)}</code>${cp(i, 'bundleId')}` : '<span class="none">Not recorded</span>'}</div>
-        <div class="id"><label>Team ID</label>${t ? `<code>${esc(t)}</code>${cp(i, 'teamId')}` : state(a) === 'conflict' ? `<code>${candidates(a).map(esc).join(' · ')}</code>` : '<span class="none">Not recorded</span>'}</div>
-        ${a.bundleId && t ? `<div class="id"><label>App ID</label><code>${esc(t)}.${esc(a.bundleId)}</code>${cp(i, 'appid')}</div>` : ''}
+        <div class="id"><label>Bundle ID</label>${a.bundleId ? `<code>${esc(a.bundleId)}</code>${cp(k, 'bundleId')}` : '<span class="none">Not recorded</span>'}</div>
+        <div class="id"><label>Team ID</label>${teamCell(a, k)}</div>
+        ${a.bundleId && t ? `<div class="id"><label>App ID</label><code>${esc(t)}.${esc(a.bundleId)}</code>${cp(k, 'appid')}</div>` : ''}
       </div>
+      <div class="actions">${pickBtn(a)}${cp(k, 'link', 'Copy link to this app')}${issue ? `<a class="btn" href="${esc(issue)}" target="_blank" rel="noopener">Suggest a correction</a>` : ''}</div>
       <div class="two">
-        <div><h3>AppWatcher allowlist entry</h3><pre>${esc(entry(a))}</pre>${cp(i, 'entry', 'Copy entry')}</div>
+        <div><h3>AppWatcher allowlist entry</h3><pre>${esc(entry(a))}</pre>${cp(k, 'entry', 'Copy entry')}</div>
         <div><h3>Check it on a Mac</h3><pre>codesign -dv "/Applications/${esc(a.name.replace(/"/g, ''))}.app" 2&gt;&amp;1 | grep -E '^(Identifier|TeamIdentifier)='</pre><p>The app's file name can differ from its display name.</p></div>
       </div>
-      ${a.requirement ? `<div><h3>Code requirement</h3><pre>${esc(a.requirement)}</pre>${cp(i, 'requirement', 'Copy requirement')}</div>` : ''}
+      ${a.requirement ? `<div><h3>Code requirement</h3><pre>${esc(a.requirement)}</pre>${cp(k, 'requirement', 'Copy requirement')}</div>` : ''}
       <div><h3>Where the Team ID comes from</h3><p>${sourceText(a)}</p></div>`;
-    $('details').showModal();
+    try { history.replaceState(null, '', '#app=' + encodeURIComponent(k)); } catch (e) { /* sandboxed frame */ }
+    if (!$('details').open) $('details').showModal();
   }
+  $('details').addEventListener('close', () => {
+    current = null;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+  });
 
   const match = (a) => status === '' ? true
     : status === 'need' ? state(a) !== 'ok'
     : status === 'nobundle' ? !a.bundleId
+    : status === 'picked' ? picked.has(keyOf(a))
     : state(a) === status;
 
   function render() {
     const q = $('q').value.trim().toLowerCase();
     const cat = $('cat').value;
-    shown = all.filter((a) => match(a) && (!cat || a.category === cat) &&
+    shown = all.filter((a) => match(a) && (!yours || yours.has(keyOf(a))) && (!cat || a.category === cat) &&
       (!q || [a.name, a.developer, a.bundleId, teamOf(a), a.installomatorLabel, ...candidates(a)].some((v) => String(v || '').toLowerCase().includes(q))));
     const vis = shown.slice(0, limit);
     $('count').textContent = `${n(shown.length)} of ${n(all.length)} apps`;
@@ -377,6 +485,17 @@ dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));ba
     render();
   }
 
+  function refreshPicks() {
+    store.set([...picked]);
+    $('pickCount').textContent = n(picked.size);
+    $('pickWord').textContent = picked.size === 1 ? 'app' : 'apps';
+    $('tray').hidden = picked.size === 0;
+    document.body.classList.toggle('has-tray', picked.size > 0);
+    if (status === 'picked' && picked.size === 0) setStatus(''); else render();
+    if (current && $('details').open) openApp(current);
+  }
+  function togglePick(k) { picked.has(k) ? picked.delete(k) : picked.add(k); refreshPicks(); }
+
   async function copy(text, b) {
     try {
       await navigator.clipboard.writeText(text);
@@ -384,29 +503,134 @@ dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));ba
       setTimeout(() => { b.textContent = t; delete b.dataset.ok; }, 1400);
     } catch (e) { b.textContent = 'Select and copy'; }
   }
+  function download(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const link = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
 
+  // ---------------------------------------------------------------- Check my apps
+  function parseTable(text) {
+    const first = text.split(/\r?\n/, 1)[0] || '';
+    const delim = first.includes('\t') ? '\t' : first.includes(';') && !first.includes(',') ? ';' : ',';
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
+      if (c === '"') q = true;
+      else if (c === delim) { row.push(cell.trim()); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+    return rows.filter((r) => r.some(Boolean));
+  }
+  const BUNDLE = /^[A-Za-z0-9-]+(\.[A-Za-z0-9_-]+)+$/;
+
+  function checkApps(text) {
+    const rows = parseTable(text);
+    if (!rows.length) return;
+    const head = rows[0].map((h) => h.toLowerCase());
+    const col = (re) => head.findIndex((h) => re.test(h));
+    let bi = col(/bundle/), ni = col(/application title|app name|^name$|^application$|title/), ti = col(/team/), ci = col(/serial|computer|device|udid/);
+    let body = rows.slice(1);
+    if (bi < 0 && ni < 0) { body = rows; bi = 0; ni = -1; }   // a plain list: one bundle ID or name per line
+    const seen = new Map();   // key -> { a, name, bundle, team, macs:Set, rows }
+    for (const r of body) {
+      const bundle = bi >= 0 && BUNDLE.test(r[bi] || '') ? r[bi] : '';
+      const name = ni >= 0 ? (r[ni] || '').replace(/\.app$/i, '') : bundle ? '' : (r[bi] || '').replace(/\.app$/i, '');
+      if (!bundle && !name) continue;
+      const a = (bundle && byKey.get(bundle)) || (name && byName.get(name.toLowerCase())) || null;
+      const k = a ? keyOf(a) : 'x:' + (bundle || name.toLowerCase());
+      const e = seen.get(k) || { a, name: a ? a.name : name || bundle, bundle: a?.bundleId || bundle, team: '', macs: new Set(), rows: 0 };
+      if (ti >= 0 && /^[A-Z0-9]{10}$/.test(r[ti] || '')) e.team = r[ti];
+      if (ci >= 0 && r[ci]) e.macs.add(r[ci]);
+      e.rows++;
+      seen.set(k, e);
+    }
+    const list = [...seen.values()].sort((x, y) => (y.macs.size || y.rows) - (x.macs.size || x.rows) || x.name.localeCompare(y.name));
+    const known = list.filter((e) => e.a), withTeam = known.filter((e) => teamOf(e.a)), missing = list.filter((e) => !e.a);
+    const mismatch = known.filter((e) => e.team && teamOf(e.a) && e.team !== teamOf(e.a));
+    const macs = ci >= 0;
+    const rowsHTML = list.slice(0, 1000).map((e) => `<tr>
+      <td><b>${esc(e.name)}</b>${e.a ? '' : ' <span class="note">(not in the catalog)</span>'}</td>
+      <td><code>${esc(e.bundle || '–')}</code></td>
+      <td>${e.a ? `<code>${esc(teamOf(e.a) || '–')}</code> <span class="badge b-${state(e.a)}">${LABEL[state(e.a)]}</span>` : e.team ? `<code>${esc(e.team)}</code> <span class="note">from your file</span>` : '–'}
+        ${e.team && e.a && teamOf(e.a) && e.team !== teamOf(e.a) ? `<br><span class="warn">Your Macs report ${esc(e.team)}</span>` : ''}</td>
+      <td class="n">${n(macs ? e.macs.size : e.rows)}</td></tr>`).join('');
+    yoursSet = new Set(known.map((e) => keyOf(e.a)));
+    missingCSV = ['Name,Bundle ID,Team ID from your file,' + (macs ? 'Macs' : 'Rows')].concat(missing.map((e) => [e.name, e.bundle, e.team, macs ? e.macs.size : e.rows].map(cell).join(','))).join('\n');
+    $('i-result').innerHTML = `
+      <div class="stats">
+        <div class="stat"><b>${n(list.length)}</b><span>apps in your file</span></div>
+        <div class="stat"><b>${n(withTeam.length)}</b><span>in the catalog with a Team ID</span></div>
+        <div class="stat"><b>${n(known.length - withTeam.length)}</b><span>in the catalog, Team ID still needed</span></div>
+        <div class="stat"><b>${n(missing.length)}</b><span>not in the catalog</span></div>
+      </div>
+      ${mismatch.length ? `<p class="warn">${n(mismatch.length)} app${mismatch.length === 1 ? '' : 's'} report a different Team ID from the catalog's. Check those before approving them.</p>` : ''}
+      <div class="actions">
+        <button class="btn primary" type="button" id="iAdd" ${withTeam.length ? '' : 'disabled'}>Add ${n(withTeam.length)} with a Team ID to my allowlist</button>
+        <button class="btn" type="button" id="iFilter" ${known.length ? '' : 'disabled'}>Show only these in the catalog</button>
+        <button class="btn" type="button" id="iMissing" ${missing.length ? '' : 'disabled'}>Copy the ${n(missing.length)} not in the catalog as CSV</button>
+        <button class="btn" type="button" id="iAgain">Check another file</button>
+      </div>
+      <div class="rows"><table><thead><tr><th>App</th><th>Bundle ID</th><th>Team ID</th><th class="n">${macs ? 'Macs' : 'Rows'}</th></tr></thead><tbody>${rowsHTML}</tbody></table></div>
+      ${list.length > 1000 ? `<p class="note">Showing the first 1,000 of ${n(list.length)}.</p>` : ''}`;
+    $('i-input').hidden = true; $('i-result').hidden = false;
+    $('iAdd').onclick = () => { for (const e of withTeam) picked.add(keyOf(e.a)); refreshPicks(); $('importer').close(); };
+    $('iFilter').onclick = () => { setYours(yoursSet); $('importer').close(); $('catalog').scrollIntoView({ behavior: 'smooth' }); };
+    $('iMissing').onclick = (ev) => copy(missingCSV, ev.currentTarget);
+    $('iAgain').onclick = () => { $('i-input').hidden = false; $('i-result').hidden = true; $('paste').value = ''; };
+  }
+  let yoursSet = null, missingCSV = '';
+  const byName = new Map();
+  function setYours(set) {
+    yours = set && set.size ? set : null;
+    $('yoursPill').hidden = !yours;
+    if (yours) $('yoursPill').textContent = `Your apps (${n(yours.size)}) ×`;
+    limit = PAGE; render();
+  }
+  $('yoursPill').addEventListener('click', () => setYours(null));
+  const readFile = (f) => f && f.text().then(checkApps);
+  $('file').addEventListener('change', (e) => readFile(e.target.files[0]));
+  $('checkBtn').addEventListener('click', () => checkApps($('paste').value));
+  for (const ev of ['dragenter', 'dragover']) $('drop').addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('over'); });
+  for (const ev of ['dragleave', 'drop']) $('drop').addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.remove('over'); });
+  $('drop').addEventListener('drop', (e) => readFile(e.dataTransfer.files[0]));
+  $('importBtn').addEventListener('click', () => $('importer').showModal());
+
+  // ---------------------------------------------------------------- events
   document.addEventListener('click', (e) => {
     const c = e.target.closest('.cp');
     if (c) {
-      const a = shown[Number(c.dataset.i)]; if (!a) return;
+      const a = byKey.get(c.dataset.k); if (!a) return;
       const f = c.dataset.f;
-      copy(f === 'entry' ? entry(a) : f === 'teamId' ? teamOf(a) : f === 'appid' ? `${teamOf(a)}.${a.bundleId}` : a[f], c);
+      copy(f === 'entry' ? entry(a) : f === 'teamId' ? teamOf(a) : f === 'appid' ? `${teamOf(a)}.${a.bundleId}` : f === 'link' ? linkFor(a) : a[f], c);
       return;
     }
+    const p = e.target.closest('[data-pick]');
+    if (p) { togglePick(p.dataset.pick); return; }
     const o = e.target.closest('[data-open]');
-    if (o) { openDetails(Number(o.dataset.open)); return; }
+    if (o) { openApp(byKey.get(o.dataset.open)); return; }
     if (e.target.closest('[data-close]')) { e.target.closest('dialog').close(); return; }
     const s = e.target.closest('[data-s]');
     if (s) { setStatus(s.dataset.s); if (s.closest('#legend')) $('catalog').scrollIntoView({ behavior: 'smooth' }); }
   });
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
 
+  $('pickReview').addEventListener('click', () => { status = 'picked'; for (const b of $('pills').querySelectorAll('button')) b.setAttribute('aria-pressed', 'false'); limit = PAGE; render(); $('catalog').scrollIntoView({ behavior: 'smooth' }); });
+  $('pickCopy').addEventListener('click', (e) => copy(allowlistXML(pickedApps()), e.currentTarget));
+  $('pickDownload').addEventListener('click', () => download('com.appwatcher.agent-allowlist.plist', plistFile(pickedApps()), 'application/x-plist'));
+  $('pickClear').addEventListener('click', () => { if (confirm(`Remove all ${picked.size} apps from your allowlist?`)) { picked.clear(); refreshPicks(); } });
+
   document.addEventListener('keydown', (e) => {
     const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
     const open = document.querySelector('dialog[open]');
     if (e.key === 'Escape' && !open && document.activeElement === $('q') && $('q').value) { $('q').value = ''; limit = PAGE; render(); return; }
-    if (open || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'Enter' && document.activeElement === $('q')) { e.preventDefault(); if (shown.length) openDetails(0); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (open) { if (open.id === 'details' && e.key === 'a' && !typing && current) togglePick(keyOf(current)); return; }
+    if (e.key === 'Enter' && document.activeElement === $('q')) { e.preventDefault(); if (shown.length) openApp(shown[0]); return; }
     if (typing) return;
     if (e.key === '/') { e.preventDefault(); $('q').focus(); $('q').select(); return; }
     if (e.key === '?') { e.preventDefault(); $('help').showModal(); return; }
@@ -426,13 +650,23 @@ dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));ba
   $('moreBtn').addEventListener('click', () => { limit += PAGE * 2; render(); });
   $('finder').addEventListener('submit', (e) => e.preventDefault());
 
+  function openFromHash() {
+    const m = location.hash.match(/^#app=(.+)$/);
+    if (!m) return;
+    let k; try { k = decodeURIComponent(m[1]); } catch (e) { return; }
+    openApp(byKey.get(k) || byKey.get('name:' + k) || byName.get(k.toLowerCase()));
+  }
+  window.addEventListener('hashchange', openFromHash);
+
   fetch('apps.json')
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((data) => {
       all = (Array.isArray(data) ? data : data.apps || []).filter((a) => a && (a.bundleId || a.name))
         .sort((x, y) => String(x.name).localeCompare(String(y.name), 'en', { sensitivity: 'base' }));
+      for (const a of all) { byKey.set(keyOf(a), a); if (!byName.has(a.name.toLowerCase())) byName.set(a.name.toLowerCase(), a); }
       for (const a of all) if (a.teamId && a.developer && !devTeam.has(norm(a.developer))) devTeam.set(norm(a.developer), a.teamId);
       for (const a of all) if (a.installomatorTeamId && a.developer && !devTeam.has(norm(a.developer))) devTeam.set(norm(a.developer), a.installomatorTeamId);
+      picked = new Set([...picked].filter((k) => byKey.has(k)));
 
       const c = { ok: 0, autopkg: 0, inst: 0, likely: 0, conflict: 0, none: 0, nobundle: 0 };
       for (const a of all) { c[state(a)]++; if (!a.bundleId) c.nobundle++; }
@@ -447,7 +681,8 @@ dialog::backdrop{background:light-dark(rgba(186,230,253,.45),rgba(2,6,15,.6));ba
       $('cat').insertAdjacentHTML('beforeend', cats.map((x) => `<option>${esc(x)}</option>`).join(''));
       const dates = all.map((a) => a.checked).filter(Boolean).sort();
       $('upd').textContent = dates.length ? new Date(dates[dates.length - 1] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '–';
-      render();
+      refreshPicks();
+      openFromHash();
     })
     .catch(() => { $('count').textContent = 'Could not load apps.json'; $('c-sub').textContent = 'Serve this folder from a web server (GitHub Pages works), not straight from disk.'; });
 }
