@@ -1,6 +1,6 @@
 # AppWatcher – bundle ID and Team ID lookup
 
-A searchable page of macOS app identifiers for building AppWatcher allowlists. For each app it shows the bundle ID, the Team ID where known, and a ready-made allowlist entry, so nobody has to run `codesign` to look them up.
+A searchable page of macOS app identifiers for building AppWatcher allowlists, in the AppWatcher brand. For each app it shows the bundle ID, the Team ID where known, and a ready-made allowlist entry, so nobody has to run `codesign` to look them up.
 
 ## Files
 
@@ -15,8 +15,17 @@ A searchable page of macOS app identifiers for building AppWatcher allowlists. F
 
 - **1,053 apps** with name, developer, category and bundle ID, from the source spreadsheet.
 - **13 confirmed Team IDs**, checked against published sources and linked from each app's details.
-- **41 bundle IDs were cut short** in the spreadsheet (they end in `…`). The page flags them and offers no copy button. Collecting from a Mac fixes them.
+- **Every bundle ID is complete.** The 41 that were cut short in the source spreadsheet have been replaced with their full IDs. If a new entry ever ends in `…`, the page flags it as cut short and offers no copy button.
 - The page also shows a **likely** Team ID for apps by a developer that already has a confirmed one (for example, other Microsoft apps). It's labelled as such and isn't put into allowlist entries until confirmed.
+
+## The page
+
+- **Search** by app name, developer, bundle ID or Team ID.
+- **Team ID coverage** panel: how many apps still need a confirmed Team ID. Click a figure to filter the list.
+- **Status filter**: All, Needs checking, Likely, Confirmed, Cut short. Plus a category filter.
+- **Status labels**: Confirmed (checked against a source or read from the app), Likely (the developer's Team ID from another of their apps), Not recorded.
+- **Allowlist entry** per app, ready to paste into the `com.appwatcher.agent` profile. Likely Team IDs go in as a comment, never as a value.
+- **Copy as CSV** copies whatever is currently filtered.
 
 ## Filling in Team IDs
 
@@ -35,4 +44,4 @@ Matching is by bundle ID. The collected Team ID, code requirement and signing de
 
 The page fetches `apps.json`, so it needs a web server; opening `index.html` from disk shows a "could not load" message. To test locally: `python3 -m http.server`, then open http://localhost:8000.
 
-Fonts (Space Grotesk and Inter) load from Google Fonts. Without internet access the page falls back to system fonts.
+Fonts (Space Grotesk, Inter and JetBrains Mono) load from Google Fonts. Without internet access the page falls back to system fonts.
