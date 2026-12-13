@@ -2838,7 +2838,7 @@
 {"name": "Shure MOTIV Mix", "developer": "Shure Incorporated", "category": "Music", "bundleId": "com.shure.motivmix"},
 {"name": "ShureWirelessWorkbench6", "bundleId": "com.shure.WWB6", "autopkgTeamId": "4K6323CXC4", "autopkgRecipe": "https://github.com/autopkg/apizz-recipes/blob/HEAD/Shure_Wireless_Workbench/ShureWirelessWorkbench6.munki.recipe"},
 {"name": "ShutdownScheduler", "bundleId": "com.codans.ShutdownScheduler", "autopkgTeamId": "6X2HSWDZCR", "autopkgRecipe": "https://github.com/autopkg/homebysix-recipes/blob/HEAD/ShutdownScheduler/ShutdownScheduler.download.recipe"},
-{"name": "Shutter Encoder", "developer": "Codebase Media", "category": "Video", "bundleId": "com.paulpacifico.shutterencoder"},
+{"name": "Shutter Encoder", "developer": "Codebase Media", "category": "Video", "bundleId": "com.paulpacifico.shutterencoder", "installomatorTeamId": "LZ28YRG3Q4", "installomatorLabel": "shutterencoder"},
 {"name": "Sidebar", "bundleId": "at.sidebar.Sidebar", "autopkgTeamId": "JJR92LZTDM", "autopkgRecipe": "https://github.com/autopkg/homebysix-recipes/blob/HEAD/Sidebar/Sidebar.download.recipe"},
 {"name": "Sidekick", "installomatorTeamId": "N975558CUS", "installomatorLabel": "sidekick"},
 {"name": "SideNotes", "developer": "Apptorium", "category": "Productivity", "bundleId": "com.apptorium.SideNotes-paddle", "autopkgTeamId": "MLZTD8K9AU", "autopkgRecipe": "https://github.com/autopkg/homebysix-recipes/blob/HEAD/Apptorium/SideNotes.download.recipe"},
