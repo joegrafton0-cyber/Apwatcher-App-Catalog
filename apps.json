@@ -876,6 +876,7 @@
 {"name": "Doughnut", "bundleId": "com.cdyer.doughnut", "autopkgTeamId": "Y8C2QHZQ3Q", "autopkgRecipe": "https://github.com/autopkg/almenscorner-recipes/blob/HEAD/Doughnut/Doughnut.download.recipe"},
 {"name": "Downie", "bundleId": "com.charliemonroe.Downie.2.0", "autopkgTeamId": "D43XN356JM", "autopkgRecipe": "https://github.com/autopkg/ygini-recipes/blob/HEAD/Krystof Vasa/Downie.download.recipe"},
 {"name": "Download Full Installer", "bundleId": "com.scriptingosx.downloadfullinstaller", "autopkgTeamId": "JME5BW3F3R", "autopkgRecipe": "https://github.com/autopkg/aanklewicz-recipes/blob/HEAD/Download Full Installer/Download Full Installer.download.recipe"},
+{"name": "Downtimer", "bundleId": "com.github.arubdesu.downtimer", "autopkgTeamId": "4H5SXJ6NRT", "autopkgRecipe": "https://github.com/autopkg/arubdesu-recipes/blob/HEAD/Downtimer/Downtimer.download.recipe"},
 {"name": "Dozer", "bundleId": "com.mortennn.Dozer", "autopkgTeamId": "DE6MHLRTVN", "autopkgRecipe": "https://github.com/autopkg/homebysix-recipes/blob/HEAD/Dozer/Dozer.download.recipe"},
 {"name": "Dracoon", "installomatorTeamId": "G69SCX94XU", "installomatorLabel": "dracoon"},
 {"name": "Dragonframe", "developer": "DZED Systems LLC", "category": "Video", "bundleId": "com.dzed.dragonframe2026"},
